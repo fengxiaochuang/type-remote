@@ -1,17 +1,24 @@
 # TypeRemote
 
-用 Android 手机作为蓝牙键盘、触控板和鼠标，支持 PICO、Windows、macOS 等可接收蓝牙 HID 输入的设备。手机端提供横屏字母键盘、带数字区的功能键盘、触控板，以及剪贴板和键盘宏功能。
+把 Android 手机变成蓝牙键盘、触控板和鼠标。配对后即可控制支持标准蓝牙 HID 输入的设备，例如 Windows 电脑、macOS 和 PICO 头显。基础键鼠操作由目标设备原生接收，配对和输入都通过蓝牙完成。
 
-## 致谢
+**[下载 TypeRemote 正式版 APK](https://github.com/fengxiaochuang/type-remote/releases/latest)**
 
-- jqssun（[android-bt-remote](https://github.com/jqssun/android-bt-remote)）提供了本项目直接使用的跨平台适配版本，包含键鼠适配和直接输入功能。
-- Atharok（[BT Remote](https://gitlab.com/Atharok/BtRemote)）是 `android-bt-remote` 的上游项目作者，提供了 Android 蓝牙 HID、键盘和鼠标的基础实现。
+## 主要功能
 
-## 使用范围
+- **横屏键盘和触控板**。双拇指字母布局，带数字区的功能键盘，以及指针、左右中键和滚轮操作。
+- **一台手机切换多台设备**。将手机与常用设备配对后，可以在应用里选择本次要连接的设备。
+- **文字发送与剪贴板历史**。能映射成按键的文字直接通过键盘输入。中文、表情和多行文本通过蓝牙发到目标端的剪贴板，再触发粘贴。
+- **键盘宏**。录制 TypeRemote 键盘上的按键序列，适合重复填写固定表单。宏加密保存在手机本地。
+- **蓝牙直连**。键鼠与文字传输无需 Wi-Fi，正式安装包未申请 `INTERNET` 权限。
 
-- 手机控制端需要 Android 9 或更高版本，以及设备对蓝牙 HID Device 模式的支持。
-- 键盘和鼠标按键通过蓝牙 HID 发送。使用本项目的文字接收功能传送中文、表情或多行段落时，接收设备也需要安装本应用并启用接收。
-- PICO、Windows 和 macOS 的实际快捷键表现取决于目标设备与输入转发方式。
+## 开始使用
+
+1. 在支持蓝牙 HID Device 模式的 Android 9 或更新版本手机上安装 APK。
+2. 将手机与目标设备配对，在 TypeRemote 中选择目标设备并连接。
+3. 在目标设备打开任意文本框，试打几个字符，再测试指针移动和滚轮。
+
+目标设备使用系统自带的蓝牙键鼠支持即可接收基础输入。发送中文、表情或多行文字时，Android 和 PICO 目标端需要安装 TypeRemote 并开启「设置 → 接收文字」。Windows 使用独立接收器，详见 [Windows 兼容与连接说明](docs/windows.md)。快捷键效果取决于目标系统、前台应用及输入转发方式。
 
 ## 构建
 
@@ -38,3 +45,8 @@ macOS 或 Linux
 ## 许可证
 
 本项目沿用上游的 [GNU GPL v3](LICENSE)。提交历史保留了原项目和上游适配的作者信息。
+
+## 致谢
+
+- jqssun（[android-bt-remote](https://github.com/jqssun/android-bt-remote)）提供了本项目直接使用的跨平台适配版本，包含键鼠适配和直接输入功能。
+- Atharok（[BT Remote](https://gitlab.com/Atharok/BtRemote)）是 `android-bt-remote` 的上游项目作者，提供了 Android 蓝牙 HID、键盘和鼠标的基础实现。
