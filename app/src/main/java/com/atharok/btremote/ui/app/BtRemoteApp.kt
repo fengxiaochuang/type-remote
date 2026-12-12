@@ -2,6 +2,7 @@ package com.atharok.btremote.ui.app
 
 import android.bluetooth.BluetoothHidDevice
 import android.content.Context
+import android.content.pm.ActivityInfo
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.exclude
@@ -20,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.atharok.btremote.common.extensions.getActivity
 import com.atharok.btremote.common.utils.arePermissionsGranted
@@ -28,6 +30,7 @@ import com.atharok.btremote.common.utils.bluetoothScanPermissions
 import com.atharok.btremote.domain.entities.DeviceHidConnectionState
 import com.atharok.btremote.domain.entities.settings.AppearanceSettings
 import com.atharok.btremote.presentation.services.BluetoothHidService
+import com.atharok.btremote.presentation.services.BluetoothClipboardReceiver
 import com.atharok.btremote.presentation.viewmodel.AppScopeViewModel
 import com.atharok.btremote.ui.components.CheckBluetoothStateChanged
 import com.atharok.btremote.ui.components.OnLifecycleEvent
@@ -71,8 +74,27 @@ fun BtRemoteApp(
             } else {
 
                 val isBluetoothServiceRunning: Boolean by appScopeViewModel.isBluetoothServiceRunning.collectAsStateWithLifecycle()
+                val receivingText by BluetoothClipboardReceiver.receiverEnabled.collectAsStateWithLifecycle()
                 val isBluetoothHidProfileRegistered: Boolean by appScopeViewModel.isBluetoothHidProfileRegistered.collectAsStateWithLifecycle()
                 val bluetoothDeviceHidConnectionState: DeviceHidConnectionState by appScopeViewModel.deviceHidConnectionState.collectAsStateWithLifecycle()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                val route = backStackEntry?.destination?.route
+                val hidState = bluetoothDeviceHidConnectionState.state
+
+                LaunchedEffect(route, hidState) {
+                    if (route == null) return@LaunchedEffect
+                    val activity = context.getActivity() ?: return@LaunchedEffect
+                    val connected = hidState == BluetoothHidDevice.STATE_CONNECTED ||
+                        hidState == BluetoothHidDevice.STATE_DISCONNECTING
+                    val orientation = if (route == AppNavDestination.RemoteDestination.route && connected) {
+                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    } else {
+                        ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                    }
+                    if (activity.requestedOrientation != orientation) {
+                        activity.requestedOrientation = orientation
+                    }
+                }
 
                 var isBluetoothEnabled: Boolean by remember { mutableStateOf(appScopeViewModel.isBluetoothEnabled) }
 
@@ -92,7 +114,7 @@ fun BtRemoteApp(
                 }
 
                 LaunchedEffect(bluetoothDeviceHidConnectionState) {
-                    if(bluetoothDeviceHidConnectionState.state == BluetoothHidDevice.STATE_DISCONNECTED &&
+                    if(!receivingText && bluetoothDeviceHidConnectionState.state == BluetoothHidDevice.STATE_DISCONNECTED &&
                         navController.currentDestination?.route != AppNavDestination.DeviceSelectionDestination.route &&
                         navController.currentDestination?.route != AppNavDestination.DeviceDiscoveryDestination.route
                         ) {

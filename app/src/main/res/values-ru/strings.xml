@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-        Information for Translators.
-        The "app_name" field corresponds to the name of the application as it appears in the Launcher.
-        You are free to translate it if it is relevant in your language.
-        However, this is optional, and you can retain the term "BT Remote".
-        If you choose to translate it, ensure that the name is 11 characters or fewer if possible.
-        If the text exceeds 11 characters, it's not a problem, but it may not display entirely in all launchers.
-    -->
-    <string name="app_name">Пульт ДУ по Bluetooth</string>
     <string name="close">Закрыть</string>
     <string name="error">Ошибка</string>
     <!-- Bluetooth Support -->
@@ -112,7 +103,7 @@
     <string name="help_missing_device_message">Если удалённое устройство не отображается в списке сопряжённых устройств, необходимо выполнить его сопряжение, нажав на значок в верхней панели.</string>
     <string name="help_device_failed_connection_title">Сбой подключения</string>
     <string name="help_device_failed_connection_message_1">Если вы не можете подключиться к удалённому устройству, следуйте приведенным ниже инструкциям:</string>
-    <string name="help_device_failed_connection_check_1">• Убедитесь, что удалённое устройство работает на Android или Android TV.</string>
+    <string name="help_device_failed_connection_check_1">• Убедитесь, что удалённое устройство работает на Android или macOS/iOS/iPadOS/tvOS/Windows/Linux.</string>
     <string name="help_device_failed_connection_check_2">• Убедитесь, что на удалённом устройстве включена функция Bluetooth.</string>
     <string name="help_device_failed_connection_check_3">• Убедитесь, что оба устройства находятся достаточно близко друг к другу.</string>
     <string name="help_device_failed_connection_check_4">• Попробуйте подключиться несколько раз.</string>

@@ -79,7 +79,6 @@
     <string name="mute">Stummschalten</string>
     <string name="home">Zuhause</string>
     <string name="back">Zurück</string>
-    <string name="app_name">BT-Fernbedienung</string>
     <string name="standby">Bereitschaft</string>
     <string name="help_remote_control_buttons_are_not_working_title">Tasten der Fernbedienung</string>
     <string name="bluetooth_failed_try_again">Bitte versuche es noch einmal.</string>
@@ -89,7 +88,7 @@
     <string name="help_select_device_from_list">Wähle das Gerät, mit dem du eine Verbindung herstellen möchtest, aus der Liste der gekoppelten Geräte aus.</string>
     <string name="help_missing_device_message">Wenn das entfernte Gerät nicht in der Liste der gekoppelten Geräte erscheint, musst du es koppeln, indem du auf das Symbol in der oberen Leiste drückst.</string>
     <string name="help_device_failed_connection_message_1">Falls du dich nicht zur Gegenstelle verbinden kannst, stelle sicher, dass du der unten stehenden Anleitung folgst:</string>
-    <string name="help_device_failed_connection_check_1">• Stelle sicher, dass die Gegenstelle Android oder Android TV benutzt.</string>
+    <string name="help_device_failed_connection_check_1">• Stelle sicher, dass die Gegenstelle Android oder macOS/iOS/iPadOS/tvOS/Windows/Linux benutzt.</string>
     <string name="help_device_failed_connection_check_2">• Stelle sicher, dass die Gegenstelle Bluetooth aktiviert hat.</string>
     <string name="help_device_failed_connection_check_3">• Stelle sicher, dass beide Geräte nach genug beieinander sind.</string>
     <string name="help_device_failed_connection_check_4">• Versuche mehrmals, dich zu verbinden.</string>

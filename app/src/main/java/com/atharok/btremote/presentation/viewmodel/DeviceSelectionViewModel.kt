@@ -2,7 +2,6 @@ package com.atharok.btremote.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.atharok.btremote.common.extensions.capitalizeFirstChar
 import com.atharok.btremote.domain.entities.DeviceEntity
 import com.atharok.btremote.domain.resources.Result
 import com.atharok.btremote.domain.usecases.DeviceSelectionUseCase
@@ -34,7 +33,7 @@ class DeviceSelectionViewModel(
     fun findBondedDevices(
         context: CoroutineContext = EmptyCoroutineContext
     ) = viewModelScope.launch(context = context) {
-        _devicesFlow.value = useCase.getBondedDevices().sortedBy { it.name.capitalizeFirstChar() }
+        _devicesFlow.value = useCase.getBondedDevices()
     }
 
     // ---- Unpair device ----

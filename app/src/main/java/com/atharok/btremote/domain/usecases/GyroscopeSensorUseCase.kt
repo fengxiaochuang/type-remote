@@ -13,7 +13,5 @@ class GyroscopeSensorUseCase(private val repository: GyroscopeSensorRepository) 
         repository.stopListening()
     }
 
-    fun getDisplayRotation(): Int = repository.getDisplayRotation()
-
     fun getPositions(): StateFlow<Triple<Float, Float, Float>> = repository.getPositions()
 }

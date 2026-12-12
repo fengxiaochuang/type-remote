@@ -110,8 +110,10 @@ fun DevicesSelectionScreen(
     }
 
     // Fetch the device's paired Bluetooth devices.
-    LaunchedEffect(Unit) {
-        viewModel.findBondedDevices()
+    LaunchedEffect(bluetoothDeviceHidConnectionState.state) {
+        if (bluetoothDeviceHidConnectionState.state == BluetoothHidDevice.STATE_DISCONNECTED) {
+            viewModel.findBondedDevices()
+        }
     }
 
     StatelessDevicesSelectionScreen(
@@ -124,8 +126,8 @@ fun DevicesSelectionScreen(
                 viewModel.connectDevice(macAddress = it)
             }
         },
-        favoriteDevices = devices.filter { it.macAddress in favoriteDevices },
-        nonFavoriteDevices = devices.filter { it.macAddress !in favoriteDevices },
+        devices = devices,
+        favoriteAddresses = favoriteDevices,
         saveFavoriteDevice = {
             if(favoriteDevices.contains(it)) {
                 viewModel.saveFavoriteDevices(favoriteDevices - it)
@@ -229,8 +231,8 @@ private fun StatelessDevicesSelectionScreen(
     isBluetoothServiceRunning: Boolean,
 
     connectDevice: (String) -> Unit,
-    favoriteDevices: List<DeviceEntity>,
-    nonFavoriteDevices: List<DeviceEntity>,
+    devices: List<DeviceEntity>,
+    favoriteAddresses: List<String>,
     saveFavoriteDevice: (String) -> Unit,
     autoConnectDeviceAddress: String,
     onDeviceToAutoConnectChanged: (InternalDevice) -> Unit,
@@ -250,8 +252,8 @@ private fun StatelessDevicesSelectionScreen(
         }
     ) { innerPadding ->
         DevicesListView(
-            favoriteDevices = favoriteDevices,
-            nonFavoriteDevices = nonFavoriteDevices,
+            devices = devices,
+            favoriteAddresses = favoriteAddresses,
             connectDevice = connectDevice,
             autoConnectDeviceAddress = autoConnectDeviceAddress,
             autoConnect = onDeviceToAutoConnectChanged,
@@ -269,8 +271,8 @@ private fun StatelessDevicesSelectionScreen(
 
 @Composable
 private fun DevicesListView(
-    favoriteDevices: List<DeviceEntity>,
-    nonFavoriteDevices: List<DeviceEntity>,
+    devices: List<DeviceEntity>,
+    favoriteAddresses: List<String>,
     connectDevice: (String) -> Unit,
     autoConnectDeviceAddress: String,
     autoConnect: (InternalDevice) -> Unit,
@@ -294,43 +296,7 @@ private fun DevicesListView(
             )
         }
 
-        // Favorite devices
-
-        if(favoriteDevices.isNotEmpty()) {
-            item {
-                TextNormalSecondary(
-                    text = stringResource(id = R.string.favorites),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = dimensionResource(id = R.dimen.padding_max),
-                            vertical = dimensionResource(id = R.dimen.padding_normal)
-                        )
-                )
-            }
-            items(favoriteDevices) { device ->
-                DeviceItemView(
-                    name = device.name,
-                    macAddress = device.macAddress,
-                    icon = device.imageVector,
-                    isAutoConnectDeviceAddress = autoConnectDeviceAddress == device.macAddress,
-                    autoConnect = { autoConnect(InternalDevice(device.name, device.macAddress)) },
-                    isFavoriteDevice = true,
-                    onFavoriteDeviceChanged = {
-                        saveFavoriteDevice(device.macAddress)
-                    },
-                    unpair = { unpairDevice(InternalDevice(device.name, device.macAddress)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { connectDevice(device.macAddress) }
-                        .padding(dimensionResource(id = R.dimen.padding_max))
-                )
-            }
-        }
-
-        // Non favorite devices
-
-        if(nonFavoriteDevices.isNotEmpty()) {
+        if (devices.isNotEmpty()) {
             item {
                 TextNormalSecondary(
                     text = stringResource(id = R.string.paired_devices),
@@ -342,14 +308,14 @@ private fun DevicesListView(
                         )
                 )
             }
-            items(nonFavoriteDevices) { device ->
+            items(devices, key = { it.macAddress }) { device ->
                 DeviceItemView(
                     name = device.name,
                     macAddress = device.macAddress,
                     icon = device.imageVector,
                     isAutoConnectDeviceAddress = autoConnectDeviceAddress == device.macAddress,
                     autoConnect = { autoConnect(InternalDevice(device.name, device.macAddress)) },
-                    isFavoriteDevice = false,
+                    isFavoriteDevice = device.macAddress in favoriteAddresses,
                     onFavoriteDeviceChanged = {
                         saveFavoriteDevice(device.macAddress)
                     },
@@ -362,7 +328,7 @@ private fun DevicesListView(
             }
         }
 
-        if(favoriteDevices.isEmpty() && nonFavoriteDevices.isEmpty()) {
+        if (devices.isEmpty()) {
             item {
                 TextNormalSecondary(
                     text = stringResource(id = R.string.no_device_registered),

@@ -2,7 +2,6 @@
 <resources>
     <string name="help_pairing_missing_device_message_1">Se o dispositivo que você deseja emparelhar não aparece, siga as instruções abaixo:</string>
     <string name="help_pairing_missing_device_check_2">• Certifique-se que a visibilidade Bluetooth está ativada no dispositivo remoto.</string>
-    <string name="app_name">Controle BT</string>
     <string name="help_device_failed_connection_check_2">• Certifique-se que o Bluetooth está ativado no dispositivo remoto.</string>
     <string name="help_device_failed_connection_check_3">• Certifique-se que ambos dispositivos estão suficientemente perto um do outro.</string>
     <string name="help_pairing_missing_device_check_location_for_android_11_or_less">• Certifique-se que os serviços de localização estão ativados no seu dispositivo.</string>
@@ -29,7 +28,7 @@
     <string name="help_select_device_from_list">Selecione o dispositivo que deseja se conectar da lista de dispositivos emparelhados.</string>
     <string name="help_device_failed_connection_check_6">• Emparelhe os dois dispositivos novamente pressionando o ícone localizado na barra superior.</string>
     <string name="help_remote_control_buttons_are_not_working_check_3">* Desemparelhe os dispositivos, tanto neste dispositivo como no remoto.</string>
-    <string name="help_device_failed_connection_check_1">• Certifique-se que o dispositivo remoto opera usando Android ou Android TV.</string>
+    <string name="help_device_failed_connection_check_1">• Certifique-se que o dispositivo remoto opera usando Android ou macOS/iOS/iPadOS/tvOS/Windows/Linux.</string>
     <string name="bluetooth_permission_button">Autorizar</string>
     <string name="activation">Ativação</string>
     <string name="bluetooth_disabled_info">Bluetooth desativado</string>

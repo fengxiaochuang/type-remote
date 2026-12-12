@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">بلوتوثی ریموت</string>
     <string name="open">بازکردن</string>
     <string name="close">بستن</string>
     <string name="error">خطا</string>

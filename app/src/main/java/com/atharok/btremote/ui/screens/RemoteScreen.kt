@@ -1,78 +1,91 @@
 package com.atharok.btremote.ui.screens
 
 import android.bluetooth.BluetoothHidDevice
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.Configuration
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Assignment
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.atharok.btremote.R
 import com.atharok.btremote.common.utils.AppIcons
+import com.atharok.btremote.common.utils.REMOTE_INPUT_NONE
 import com.atharok.btremote.common.utils.getKeyboardLayout
 import com.atharok.btremote.domain.entities.DeviceHidConnectionState
-import com.atharok.btremote.domain.entities.RemoteNavigationEntity
-import com.atharok.btremote.domain.entities.remoteInput.MouseAction
-import com.atharok.btremote.domain.entities.remoteInput.PhysicalVolumeButtonAction
-import com.atharok.btremote.domain.entities.remoteInput.keyboard.KeyboardLanguage
-import com.atharok.btremote.domain.entities.remoteInput.keyboard.virtualKeyboard.VirtualKeyboardLayout
+import com.atharok.btremote.domain.entities.remoteInput.keyboard.KeyboardKey
 import com.atharok.btremote.domain.entities.settings.RemoteSettings
 import com.atharok.btremote.presentation.services.BluetoothHidService
 import com.atharok.btremote.presentation.viewmodel.RemoteViewModel
-import com.atharok.btremote.ui.components.AppScaffold
+import com.atharok.btremote.presentation.viewmodel.SettingsViewModel
 import com.atharok.btremote.ui.components.BasicDropdownMenuItem
-import com.atharok.btremote.ui.components.BasicIconButton
-import com.atharok.btremote.ui.components.FadeAnimatedContent
 import com.atharok.btremote.ui.components.LoadingDialog
-import com.atharok.btremote.ui.components.MoreOverflowMenu
-import com.atharok.btremote.ui.components.PhysicalVolumeButtonsHandler
-import com.atharok.btremote.ui.theme.surfaceElevationMedium
-import com.atharok.btremote.ui.views.RemoteScreenHelpModalBottomSheet
-import com.atharok.btremote.ui.views.keyboard.AdvancedKeyboard
-import com.atharok.btremote.ui.views.keyboard.AdvancedKeyboardModalBottomSheet
-import com.atharok.btremote.ui.views.keyboard.VirtualKeyboardModalBottomSheet
+import com.atharok.btremote.ui.views.keyboard.PcKeyboard
+import com.atharok.btremote.ui.views.keyboard.PcKeyboardInput
+import com.atharok.btremote.ui.views.keyboard.RemoteTextInput
+import com.atharok.btremote.ui.views.keyboard.messageId
 import com.atharok.btremote.ui.views.mouse.MousePadLayout
-import com.atharok.btremote.ui.views.remote.MinimalistRemoteView
-import com.atharok.btremote.ui.views.remote.MoreButtonsDialog
-import com.atharok.btremote.ui.views.remote.RemoteView
-import com.atharok.btremote.ui.views.remote.TVChannelDialog
-import com.atharok.btremote.ui.views.remoteNavigation.RemoteDirectionalPadNavigation
-import com.atharok.btremote.ui.views.remoteNavigation.RemoteSwipeNavigation
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
-private enum class NavigationToggle {
-    DIRECTION,
-    MOUSE
-}
+private enum class RemotePanel { KEYBOARD, EXTENDED, TOUCHPAD }
 
 @Composable
 fun RemoteScreen(
@@ -83,546 +96,389 @@ fun RemoteScreen(
     remoteViewModel: RemoteViewModel = koinViewModel(),
     context: Context = LocalContext.current
 ) {
-    val configuration = LocalConfiguration.current
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val remoteSettings by remoteViewModel.remoteSettingsFlow.collectAsStateWithLifecycle(RemoteSettings())
+    var selectedPanel by key(landscape) {
+        rememberSaveable { mutableStateOf(if (landscape) RemotePanel.KEYBOARD else RemotePanel.TOUCHPAD) }
+    }
+    var lastKeyboardPanel by rememberSaveable { mutableStateOf(RemotePanel.KEYBOARD) }
+    var showTouchpadHint by rememberSaveable { mutableStateOf(true) }
+    var showTextInput by rememberSaveable { mutableStateOf(false) }
+    var showHistory by rememberSaveable { mutableStateOf(false) }
+    var draft by rememberSaveable { mutableStateOf("") }
+    var draftMayBeSaved by rememberSaveable { mutableStateOf(true) }
+    var entryDraft by rememberSaveable { mutableStateOf<String?>(null) }
+    val history = remember(context) { PhoneClipboardHistory(context.applicationContext) }
+    var entries by remember(history) { mutableStateOf(history.read()) }
+    val macros by remoteViewModel.macros.collectAsStateWithLifecycle()
+    val recording by remoteViewModel.isRecording.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    var macroLoadFailed by remember { mutableStateOf(false) }
+    var clipboardSend by remember { mutableStateOf<Job?>(null) }
+    var playbackJob by remember { mutableStateOf<Job?>(null) }
+    var playbackSeconds by remember { mutableStateOf<Int?>(null) }
+    val connected = bluetoothDeviceHidConnectionState.state == BluetoothHidDevice.STATE_CONNECTED
+    fun notify(message: Int) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    suspend fun offerUndo(message: Int, undo: suspend () -> Unit) {
+        snackbar.currentSnackbarData?.dismiss()
+        val result = snackbar.showSnackbar(
+            context.getString(message),
+            actionLabel = context.getString(R.string.history_undo),
+            duration = SnackbarDuration.Short
+        )
+        if (result == SnackbarResult.ActionPerformed) undo()
+    }
 
-    val remoteSettings by remoteViewModel
-        .remoteSettingsFlow.collectAsStateWithLifecycle(RemoteSettings())
-
-    // Remote
-    var navigationToggle by rememberSaveable(remoteSettings.useMouseNavigationByDefault) { mutableStateOf(if(remoteSettings.useMouseNavigationByDefault) NavigationToggle.MOUSE else NavigationToggle.DIRECTION) }
-
-    // Keyboard
-    var isKeyboardVisible: Boolean by rememberSaveable { mutableStateOf(false) }
-
-    // More Buttons
-    var isMoreButtonsVisible: Boolean by rememberSaveable { mutableStateOf(false) }
-
-    // Help
-    var isHelpBottomSheetVisible: Boolean by remember { mutableStateOf(false) }
-
-    BackHandler(enabled = true, onBack = closeApp)
-
-    PhysicalVolumeButtonsHandler(
-        upAction = remoteSettings.physicalVolumeUpButtonAction,
-        downAction = remoteSettings.physicalVolumeDownButtonAction,
-        remoteViewModel = remoteViewModel
-    )
-
-    StatelessRemoteScreen(
-        deviceName = bluetoothDeviceHidConnectionState.deviceName,
-        isLandscapeMode = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
-        topBarActions = {
-            TopBarActions(
-                navigateToSettings = navigateToSettings,
-                disconnectDevice = {
-                    remoteViewModel.disconnectDevice()
-                },
-                navigationToggle = navigationToggle,
-                onNavigationToggleChanged = { navigationToggle = it },
-                useAdvancedKeyboardIntegrated = remoteSettings.useAdvancedKeyboard && remoteSettings.useAdvancedKeyboardIntegrated,
-                isKeyboardVisible = isKeyboardVisible,
-                onKeyboardVisibleChanged = { isKeyboardVisible = it },
-                isMoreButtonsVisible = isMoreButtonsVisible,
-                onMoreButtonsVisibleChanged = { isMoreButtonsVisible = it },
-                isHelpBottomSheetVisible = isHelpBottomSheetVisible,
-                onHelpBottomSheetVisibleChanged = { isHelpBottomSheetVisible = it }
-            )
-        },
-        remoteLayout = {
-            RemoteLayout(
-                useMinimalistRemote = remoteSettings.useMinimalistRemote,
-                isAdvancedKeyboardVisible = remoteSettings.useAdvancedKeyboard && remoteSettings.useAdvancedKeyboardIntegrated && isKeyboardVisible,
-                onMoreButtonsVisibleChanged = { isMoreButtonsVisible = !isMoreButtonsVisible },
-                keyboardLanguage = remoteSettings.keyboardLanguage,
-                sendRemoteKeyReport = remoteViewModel.sendRemoteReport,
-                sendKeyboardKeyReport = remoteViewModel.sendKeyboardReport
-            )
-        },
-        navigationLayout = {
-            NavigationLayout(
-                remoteSettings = remoteSettings,
-                sendRemoteKeyReport = remoteViewModel.sendRemoteReport,
-                sendKeyboardKeyReport = remoteViewModel.sendKeyboardReport,
-                sendMouseKeyReport = remoteViewModel.sendMouseReport,
-                navigationToggle = navigationToggle,
-            )
-        },
-        overlayView = {
-            // Dialog / ModalBottomSheet
-            when {
-                bluetoothDeviceHidConnectionState.state == BluetoothHidDevice.STATE_DISCONNECTING -> {
-                    LoadingDialog(
-                        title = stringResource(id = R.string.connection),
-                        message = stringResource(id = R.string.bluetooth_device_disconnecting_message, bluetoothDeviceHidConnectionState.deviceName),
-                        buttonText = stringResource(id = R.string.disconnect),
-                        onButtonClick = {
-                            remoteViewModel.disconnectDevice()
-                            BluetoothHidService.stop(context) // force disconnection
-                        }
-                    )
-                }
-                isHelpBottomSheetVisible -> {
-                    RemoteScreenHelpModalBottomSheet(
-                        onDismissRequest = { isHelpBottomSheetVisible = false },
-                        modifier = modifier
-                    )
-                }
-                isKeyboardVisible && (!remoteSettings.useAdvancedKeyboard || !remoteSettings.useAdvancedKeyboardIntegrated) -> {
-                    KeyboardModalBottomSheet(
-                        useAdvancedKeyboard = remoteSettings.useAdvancedKeyboard,
-                        keyboardLanguage = remoteSettings.keyboardLanguage,
-                        mustClearInputField = remoteSettings.mustClearInputField,
-                        sendKeyboardKeyReport = remoteViewModel.sendKeyboardReport,
-                        sendTextReport = remoteViewModel.sendTextReport,
-                        onShowKeyboardChanged = { isKeyboardVisible = it }
-                    )
-                }
-                isMoreButtonsVisible -> {
-                    MoreButtonsDialog(
-                        sendRemoteKeyReport = remoteViewModel.sendRemoteReport,
-                        sendKeyboardKeyReport = remoteViewModel.sendKeyboardReport,
-                        onDismissRequest = { isMoreButtonsVisible = false }
-                    )
-                }
-            }
-        },
-        modifier = modifier
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun StatelessRemoteScreen(
-    deviceName: String,
-    isLandscapeMode: Boolean,
-    topBarActions: @Composable (RowScope.() -> Unit),
-    remoteLayout: @Composable () -> Unit,
-    navigationLayout: @Composable () -> Unit,
-    overlayView: @Composable () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    AppScaffold(
-        title = deviceName,
-        modifier = modifier,
-        scrollBehavior = null,
-        topBarActions = topBarActions
-    ) { innerPadding ->
-
-        if(isLandscapeMode) {
-            RemoteLandscapeView(
-                remoteLayout = remoteLayout,
-                navigationLayout = navigationLayout,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            )
+    LaunchedEffect(showHistory) {
+        if (showHistory) macroLoadFailed = !remoteViewModel.loadMacros()
+        else snackbar.currentSnackbarData?.dismiss()
+    }
+    LaunchedEffect(connected) {
+        if (!connected) {
+            playbackJob?.cancel()
+            clipboardSend?.cancel()
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        playbackJob?.cancel()
+        clipboardSend?.cancel()
+    }
+    val keyboardLayout = remember(remoteSettings.keyboardLanguage) {
+        getKeyboardLayout(remoteSettings.keyboardLanguage)
+    }
+    fun pastePhoneClipboard(): Boolean {
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+        val clip = clipboard?.primaryClip
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+        if (text.isNullOrEmpty()) {
+            notify(R.string.pico_no_clipboard_text)
+            return false
+        }
+        if (entryDraft != null) {
+            entryDraft = text
         } else {
-            RemotePortraitView(
-                remoteLayout = remoteLayout,
-                navigationLayout = navigationLayout,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            )
+            draft = text
+            draftMayBeSaved = clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") != true
+            if (draftMayBeSaved) entries = history.record(text)
         }
-
-        // Dialog / ModalBottomSheet
-        overlayView()
+        return true
     }
-}
-
-@Composable
-private fun RemoteLandscapeView(
-    remoteLayout: @Composable () -> Unit,
-    navigationLayout: @Composable () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var rowSize by remember { mutableStateOf(Size.Zero) }
-
-    Row(
-        modifier = modifier.onGloballyPositioned { layoutCoordinates ->
-            rowSize = layoutCoordinates.size.toSize() },
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = with(LocalDensity.current) { (0.5f * rowSize.width).toDp() })
-                .align(Alignment.CenterVertically)
-                .padding(
-                    start = dimensionResource(id = R.dimen.padding_large),
-                    top = dimensionResource(id = R.dimen.padding_large),
-                    bottom = dimensionResource(id = R.dimen.padding_large)
-                ),
-        ) {
-            navigationLayout()
-        }
-
-        Box(
-            modifier = Modifier.align(Alignment.CenterVertically),
-            contentAlignment = Alignment.Center
-        ) {
-            remoteLayout()
-        }
+    val sendShortcut: (KeyboardKey) -> Unit = { key ->
+        remoteViewModel.sendKeyboardReport(byteArrayOf(KeyboardKey.KEY_CTRL_LEFT.byte, key.byte))
+        remoteViewModel.sendKeyboardReport(REMOTE_INPUT_NONE)
     }
-}
 
-@Composable
-private fun RemotePortraitView(
-    remoteLayout: @Composable () -> Unit,
-    navigationLayout: @Composable () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
+    fun closeTextInput() {
+        entryDraft = null
+        showTextInput = false
+    }
+    BackHandler(onBack = {
+        when {
+            showTextInput -> closeTextInput()
+            selectedPanel == RemotePanel.EXTENDED -> selectedPanel = RemotePanel.KEYBOARD
+            else -> closeApp()
+        }
+    })
+
+    Scaffold(
         modifier = modifier,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Box(
-            modifier = Modifier
-                .heightIn(
-                    max = with(LocalConfiguration.current) {
-                        if (screenHeightDp >= screenWidthDp * 1.9f) // Si la hauteur de l'appareil est suffisamment haute par rapport à sa largeur (ratio ~ 1/2)
-                            screenWidthDp.dp // On peut se permettre de prendre pour hauteur la largeur de l'écran
-                        else // Sinon
-                            (screenHeightDp * 0.50).dp // On prend 50% de la hauteur de l'écran
+        topBar = {
+            if (showTextInput) {
+                RemoteTextInput(
+                    draft = entryDraft ?: draft,
+                    onDraftChange = {
+                        if (entryDraft != null) entryDraft = it else {
+                            draft = it
+                            if (it.isEmpty()) draftMayBeSaved = true
+                        }
+                    },
+                    onPaste = { pastePhoneClipboard() },
+                    onSend = { text ->
+                        val sent = remoteViewModel.sendTextReport(text, keyboardLayout, false)
+                        if (sent.accepted && entryDraft == null) {
+                            if (draftMayBeSaved) entries = history.record(text)
+                            if (remoteSettings.mustClearInputField) {
+                                draft = ""
+                                draftMayBeSaved = true
+                            }
+                        }
+                        sent
+                    },
+                    onDismiss = ::closeTextInput,
+                    modifier = Modifier.windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+                    )
+                )
+            } else {
+                RemoteToolbar(
+                    deviceName = bluetoothDeviceHidConnectionState.deviceName,
+                    showTouchpad = selectedPanel == RemotePanel.TOUCHPAD,
+                    recording = recording,
+                    onSettings = navigateToSettings,
+                    onDisconnect = { remoteViewModel.disconnectDevice() },
+                    onSelectAll = { sendShortcut(KeyboardKey.ROW_3_KEY_00) },
+                    onCopy = { sendShortcut(KeyboardKey.ROW_4_KEY_03) },
+                    onHostPaste = { sendShortcut(KeyboardKey.ROW_4_KEY_04) },
+                    onHistory = {
+                        if (recording) scope.launch {
+                            if (!remoteViewModel.finishRecording()) notify(R.string.macro_storage_error)
+                        } else showHistory = true
+                    },
+                    onTextInput = { showTextInput = true },
+                    onTogglePanel = {
+                        if (selectedPanel == RemotePanel.TOUCHPAD) {
+                            selectedPanel = lastKeyboardPanel
+                        } else {
+                            lastKeyboardPanel = selectedPanel
+                            selectedPanel = RemotePanel.TOUCHPAD
+                        }
                     }
                 )
-                .align(Alignment.CenterHorizontally),
-        ) {
-            remoteLayout()
+            }
+        }
+    ) { padding ->
+        val panel = Modifier.fillMaxSize().padding(padding).padding(horizontal = 8.dp, vertical = 4.dp)
+        if (selectedPanel == RemotePanel.TOUCHPAD && !showTextInput) {
+            val settingsViewModel: SettingsViewModel = koinViewModel()
+            val touchpadKeyboard = remember(remoteViewModel) {
+                PcKeyboardInput(remoteViewModel.sendKeyboardReport, stickyChanged = {})
+            }
+            DisposableEffect(touchpadKeyboard) { onDispose { touchpadKeyboard.reset() } }
+            MousePadLayout(
+                mouseSpeed = remoteSettings.mouseSpeed,
+                scrollSpeed = remoteSettings.mouseScrollSpeed,
+                shouldInvertMouseScrollingDirection = remoteSettings.shouldInvertMouseScrollingDirection,
+                useGyroscope = remoteSettings.useGyroscope,
+                onGyroscopeChange = { settingsViewModel.saveUseGyroscope(it) },
+                sendMouseInput = remoteViewModel.sendMouseReport,
+                onEnterPressed = { touchpadKeyboard.tap(KeyboardKey.KEY_ENTER) },
+                onEscPressed = { touchpadKeyboard.tap(KeyboardKey.KEY_ESCAPE) },
+                showHint = showTouchpadHint,
+                onInteraction = { showTouchpadHint = false },
+                modifier = panel
+            )
+        } else if (!showTextInput) {
+            PcKeyboard(
+                extended = selectedPanel == RemotePanel.EXTENDED,
+                onToggleLayout = {
+                    selectedPanel = if (selectedPanel == RemotePanel.EXTENDED) RemotePanel.KEYBOARD else RemotePanel.EXTENDED
+                },
+                sendReport = remoteViewModel.sendKeyboardReport,
+                clearKeys = !connected || showHistory || playbackJob != null,
+                onStroke = remoteViewModel::recordStroke,
+                modifier = panel
+            )
         }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(
-                    start = dimensionResource(id = R.dimen.padding_large),
-                    end = dimensionResource(id = R.dimen.padding_large),
-                    bottom = dimensionResource(id = R.dimen.padding_large)
+        when {
+            playbackSeconds != null -> {
+                val seconds = checkNotNull(playbackSeconds)
+                AlertDialog(
+                    onDismissRequest = { playbackJob?.cancel() },
+                    title = {
+                        Text(
+                            if (seconds > 0) stringResource(R.string.macro_countdown, seconds)
+                            else stringResource(R.string.macro_playing)
+                        )
+                    },
+                    text = {
+                        if (seconds > 0) Text(stringResource(R.string.macro_focus_hint))
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { playbackJob?.cancel() }) {
+                            Text(stringResource(if (seconds > 0) android.R.string.cancel else R.string.macro_stop_play))
+                        }
+                    }
+                )
+            }
+            bluetoothDeviceHidConnectionState.state == BluetoothHidDevice.STATE_DISCONNECTING -> LoadingDialog(
+                title = stringResource(R.string.connection),
+                message = stringResource(
+                    R.string.bluetooth_device_disconnecting_message,
+                    bluetoothDeviceHidConnectionState.deviceName
                 ),
-            contentAlignment = Alignment.Center
+                buttonText = stringResource(R.string.disconnect),
+                onButtonClick = {
+                    remoteViewModel.disconnectDevice()
+                    BluetoothHidService.stop(context)
+                }
+            )
+            showHistory -> ClipboardHistorySheet(
+                entries = entries,
+                macros = macros,
+                macroLoadFailed = macroLoadFailed,
+                connected = connected,
+                sending = clipboardSend != null,
+                snackbar = snackbar,
+                onPastePhone = {
+                    if (pastePhoneClipboard()) {
+                        showHistory = false
+                        showTextInput = true
+                    }
+                },
+                onSend = { text ->
+                    if (clipboardSend == null) clipboardSend = scope.launch {
+                        try {
+                            val sent = remoteViewModel.sendTextReport(text, keyboardLayout, false)
+                            notify(sent.messageId)
+                        } finally {
+                            clipboardSend = null
+                        }
+                    }
+                },
+                onEdit = { text ->
+                    entryDraft = text
+                    showHistory = false
+                    showTextInput = true
+                },
+                onDeleteEntry = { text, index ->
+                    entries = history.delete(text)
+                    scope.launch {
+                        offerUndo(R.string.history_entry_deleted) { entries = history.restore(text, index) }
+                    }
+                },
+                onClear = {
+                    snackbar.currentSnackbarData?.dismiss()
+                    history.clear()
+                    entries = emptyList()
+                },
+                onStartRecording = {
+                    if (selectedPanel == RemotePanel.TOUCHPAD) selectedPanel = lastKeyboardPanel
+                    remoteViewModel.startRecording()
+                    showHistory = false
+                },
+                onPlay = { macro ->
+                    if (playbackJob == null) {
+                        showHistory = false
+                        playbackSeconds = 3
+                        playbackJob = scope.launch {
+                            try {
+                                for (seconds in 3 downTo 1) {
+                                    playbackSeconds = seconds
+                                    delay(1_000)
+                                }
+                                playbackSeconds = 0
+                                val sent = remoteViewModel.playMacro(macro)
+                                notify(if (sent) R.string.macro_sent else R.string.macro_play_failed)
+                            } finally {
+                                playbackSeconds = null
+                                playbackJob = null
+                            }
+                        }
+                    }
+                },
+                onDeleteMacro = { macro, index ->
+                    scope.launch {
+                        if (remoteViewModel.deleteMacro(macro)) {
+                            if (showHistory) offerUndo(R.string.macro_deleted) {
+                                if (!remoteViewModel.restoreMacro(macro, index)) notify(R.string.macro_storage_error)
+                            }
+                        } else notify(R.string.macro_storage_error)
+                    }
+                },
+                onDismiss = {
+                    clipboardSend?.cancel()
+                    showHistory = false
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun RemoteToolbar(
+    deviceName: String,
+    showTouchpad: Boolean,
+    recording: Boolean,
+    onSettings: () -> Unit,
+    onDisconnect: () -> Unit,
+    onSelectAll: () -> Unit,
+    onCopy: () -> Unit,
+    onHostPaste: () -> Unit,
+    onHistory: () -> Unit,
+    onTextInput: () -> Unit,
+    onTogglePanel: () -> Unit
+) {
+    var showMenu by remember { mutableStateOf(false) }
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically
         ) {
-            navigationLayout()
-        }
-    }
-}
-
-@Composable
-private fun RemoteLayout(
-    useMinimalistRemote: Boolean,
-    isAdvancedKeyboardVisible: Boolean,
-    onMoreButtonsVisibleChanged: () -> Unit,
-    keyboardLanguage: KeyboardLanguage,
-    sendRemoteKeyReport: (ByteArray) -> Unit,
-    sendKeyboardKeyReport: (ByteArray) -> Unit
-) {
-    FadeAnimatedContent(targetState = isAdvancedKeyboardVisible) {
-        if (it) {
-            AdvancedKeyboard(
-                keyboardLanguage = keyboardLanguage,
-                sendKeyboardKeyReport = sendKeyboardKeyReport,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(dimensionResource(R.dimen.padding_large)),
-                keyElevation = surfaceElevationMedium()
-            )
-        } else {
-            RemoteButtonsLayouts(
-                useMinimalistRemote = useMinimalistRemote,
-                onMoreButtonsVisibleChanged = onMoreButtonsVisibleChanged,
-                sendRemoteKeyReport = sendRemoteKeyReport,
-                sendKeyboardKeyReport = sendKeyboardKeyReport
-            )
-        }
-    }
-}
-
-@Composable
-private fun RemoteButtonsLayouts(
-    useMinimalistRemote: Boolean,
-    onMoreButtonsVisibleChanged: () -> Unit,
-    sendRemoteKeyReport: (ByteArray) -> Unit,
-    sendKeyboardKeyReport: (ByteArray) -> Unit
-) {
-    if (useMinimalistRemote) {
-        var isTVChannelButtonsVisible: Boolean by remember { mutableStateOf(false) }
-
-        MinimalistRemoteView(
-            sendRemoteKeyReport = sendRemoteKeyReport,
-            onTVChannelButtonsChanged = {
-                isTVChannelButtonsVisible = !isTVChannelButtonsVisible
-            },
-            onMoreButtonsVisibleChanged = onMoreButtonsVisibleChanged,
-            modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_normal))
-        )
-
-        if (isTVChannelButtonsVisible) {
-            TVChannelDialog(
-                sendRemoteKeyReport = sendRemoteKeyReport,
-                sendKeyboardKeyReport = sendKeyboardKeyReport,
-                onDismissRequest = {
-                    isTVChannelButtonsVisible = false
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.Box {
+                    ToolIcon(AppIcons.Settings, stringResource(R.string.settings)) { showMenu = true }
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        BasicDropdownMenuItem(stringResource(R.string.settings), AppIcons.Settings, onClick = {
+                            showMenu = false
+                            onSettings()
+                        })
+                        BasicDropdownMenuItem(stringResource(R.string.disconnect), AppIcons.Disconnect, onClick = {
+                            showMenu = false
+                            onDisconnect()
+                        })
+                    }
                 }
-            )
-        }
-    } else {
-        RemoteView(
-            sendRemoteKeyReport = sendRemoteKeyReport,
-            sendKeyboardKeyReport = sendKeyboardKeyReport,
-            modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_normal))
-        )
-    }
-}
-
-@Composable
-private fun NavigationLayout(
-    remoteSettings: RemoteSettings,
-    sendRemoteKeyReport: (ByteArray) -> Unit,
-    sendKeyboardKeyReport: (ByteArray) -> Unit,
-    sendMouseKeyReport: (input: MouseAction, x: Float, y: Float, wheel: Float) -> Unit,
-    navigationToggle: NavigationToggle
-) {
-    FadeAnimatedContent(targetState = navigationToggle) {
-        when(it) {
-            NavigationToggle.DIRECTION -> {
-                RemotePadLayout(
-                    remoteNavigationMode = remoteSettings.remoteNavigationEntity,
-                    sendRemoteKeyReport = sendRemoteKeyReport,
-                    sendKeyboardKeyReport = sendKeyboardKeyReport,
-                    useEnterForSelection = remoteSettings.useEnterForSelection,
+                Icon(AppIcons.Bluetooth, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    deviceName.ifBlank { stringResource(R.string.remote) },
+                    modifier = Modifier.padding(start = 4.dp).widthIn(max = 105.dp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
-
-            NavigationToggle.MOUSE -> {
-                MousePadLayout(
-                    mouseSpeed = remoteSettings.mouseSpeed,
-                    scrollSpeed = remoteSettings.mouseScrollSpeed,
-                    shouldInvertMouseScrollingDirection = remoteSettings.shouldInvertMouseScrollingDirection,
-                    useGyroscope = remoteSettings.useGyroscope,
-                    sendMouseInput = sendMouseKeyReport,
-                    modifier = Modifier
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RemotePadLayout(
-    remoteNavigationMode: RemoteNavigationEntity,
-    sendRemoteKeyReport: (ByteArray) -> Unit,
-    sendKeyboardKeyReport: (ByteArray) -> Unit,
-    useEnterForSelection: Boolean
-) {
-    if(remoteNavigationMode == RemoteNavigationEntity.D_PAD) {
-        RemoteDirectionalPadNavigation(
-            sendRemoteKeyReport = sendRemoteKeyReport,
-            sendKeyboardKeyReport = sendKeyboardKeyReport,
-            useEnterForSelection = useEnterForSelection,
-            modifier = Modifier.aspectRatio(1f)
-        )
-    } else {
-        RemoteSwipeNavigation(
-            sendRemoteKeyReport = sendRemoteKeyReport,
-            sendKeyboardKeyReport = sendKeyboardKeyReport,
-            useEnterForSelection = useEnterForSelection,
-            modifier = Modifier
-        )
-    }
-}
-
-@Composable
-private fun KeyboardModalBottomSheet(
-    useAdvancedKeyboard: Boolean,
-    keyboardLanguage: KeyboardLanguage,
-    mustClearInputField: Boolean,
-    sendKeyboardKeyReport: (ByteArray) -> Unit,
-    sendTextReport: (String, VirtualKeyboardLayout, Boolean) -> Unit,
-    onShowKeyboardChanged: (Boolean) -> Unit,
-) {
-    if (useAdvancedKeyboard) {
-        AdvancedKeyboardModalBottomSheet(
-            keyboardLanguage = keyboardLanguage,
-            sendKeyboardKeyReport = sendKeyboardKeyReport,
-            onShowKeyboardBottomSheetChanged = onShowKeyboardChanged
-        )
-    } else {
-        var virtualKeyboardLayout: VirtualKeyboardLayout by remember {
-            mutableStateOf(getKeyboardLayout(keyboardLanguage))
-        }
-
-        LaunchedEffect(keyboardLanguage) {
-            virtualKeyboardLayout = getKeyboardLayout(keyboardLanguage)
-        }
-
-        VirtualKeyboardModalBottomSheet(
-            mustClearInputField = mustClearInputField,
-            sendKeyboardKeyReport = sendKeyboardKeyReport,
-            sendTextReport = { text: String, shouldSendEnter: Boolean ->
-                sendTextReport(text, virtualKeyboardLayout, shouldSendEnter)
-            },
-            onShowKeyboardBottomSheetChanged = onShowKeyboardChanged,
-            virtualKeyboardLayout = virtualKeyboardLayout
-        )
-    }
-}
-
-@Composable
-private fun TopBarActions(
-    navigateToSettings: () -> Unit,
-    disconnectDevice: () -> Unit,
-    navigationToggle: NavigationToggle,
-    onNavigationToggleChanged: (NavigationToggle) -> Unit,
-    useAdvancedKeyboardIntegrated: Boolean,
-    isKeyboardVisible: Boolean,
-    onKeyboardVisibleChanged: (Boolean) -> Unit,
-    isMoreButtonsVisible: Boolean,
-    onMoreButtonsVisibleChanged: (Boolean) -> Unit,
-    isHelpBottomSheetVisible: Boolean,
-    onHelpBottomSheetVisibleChanged: (Boolean) -> Unit
-) {
-    FadeAnimatedContent(targetState = navigationToggle) {
-        when (it) {
-            NavigationToggle.MOUSE -> {
-                BasicIconButton(
-                    onClick = {
-                        onNavigationToggleChanged(NavigationToggle.DIRECTION)
-                    },
-                    icon = AppIcons.Controller,
-                    contentDescription = stringResource(id = R.string.direction_arrows),
-                )
-            }
-
-            NavigationToggle.DIRECTION -> {
-                BasicIconButton(
-                    onClick = {
-                        onNavigationToggleChanged(NavigationToggle.MOUSE)
-                    },
-                    icon = AppIcons.Mouse,
-                    contentDescription = stringResource(id = R.string.mouse),
-                )
-            }
-        }
-    }
-
-    if(useAdvancedKeyboardIntegrated) {
-        FadeAnimatedContent(targetState = isKeyboardVisible) {
-            when (it) {
-                true -> {
-                    // Remote
-                    BasicIconButton(
-                        onClick = { onKeyboardVisibleChanged(false) },
-                        icon = AppIcons.RemoteControl,
-                        contentDescription = stringResource(id = R.string.remote)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                VerticalDivider(Modifier.padding(end = 6.dp).height(30.dp))
+                IconButton(onClick = onSelectAll, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        painterResource(R.drawable.ic_select_all_text),
+                        contentDescription = stringResource(R.string.pico_select_all),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-
-                false -> {
-                    // Keyboard
-                    BasicIconButton(
-                        onClick = { onKeyboardVisibleChanged(true) },
-                        icon = AppIcons.Keyboard,
-                        contentDescription = stringResource(id = R.string.keyboard)
+                ToolIcon(Icons.Rounded.ContentCopy, stringResource(R.string.pico_copy), onCopy)
+                ToolIcon(Icons.Rounded.ContentPaste, stringResource(R.string.pico_host_paste), onHostPaste)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                VerticalDivider(Modifier.padding(end = 6.dp).height(30.dp))
+                if (recording) {
+                    TextButton(onClick = onHistory) {
+                        Text(stringResource(R.string.macro_finish), color = MaterialTheme.colorScheme.error)
+                    }
+                } else {
+                    ToolIcon(Icons.AutoMirrored.Rounded.Assignment, stringResource(R.string.pico_clipboard_history), onHistory)
+                }
+                ToolIcon(AppIcons.Input, stringResource(R.string.pico_send_text), onTextInput)
+                FilledTonalButton(
+                    onClick = onTogglePanel,
+                    modifier = Modifier.width(124.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp)
+                ) {
+                    Icon(
+                        if (showTouchpad) AppIcons.Keyboard else AppIcons.Mouse,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        stringResource(if (showTouchpad) R.string.keyboard else R.string.pico_touchpad),
+                        modifier = Modifier.padding(start = 4.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
-    } else {
-        // Keyboard
-        BasicIconButton(
-            onClick = { onKeyboardVisibleChanged(!isKeyboardVisible) },
-            icon = AppIcons.Keyboard,
-            contentDescription = stringResource(id = R.string.keyboard)
-        )
-    }
-
-    MoreOverflowMenu { closeDropdownMenu: () -> Unit ->
-
-        // More Buttons
-        BasicDropdownMenuItem(
-            text = stringResource(id = R.string.more_buttons),
-            icon = AppIcons.MoreHoriz,
-            onClick = {
-                closeDropdownMenu()
-                onMoreButtonsVisibleChanged(!isMoreButtonsVisible)
-            }
-        )
-
-        // Disconnect
-        BasicDropdownMenuItem(
-            text = stringResource(id = R.string.disconnect),
-            icon = AppIcons.Disconnect,
-            onClick = {
-                closeDropdownMenu()
-                disconnectDevice()
-            }
-        )
-
-        // Divider
-        HorizontalDivider(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(id = R.dimen.padding_medium))
-        )
-
-        // Help
-        BasicDropdownMenuItem(
-            text = stringResource(id = R.string.help),
-            icon = AppIcons.Help,
-            onClick = {
-                closeDropdownMenu()
-                onHelpBottomSheetVisibleChanged(!isHelpBottomSheetVisible)
-            }
-        )
-
-        // Settings
-        BasicDropdownMenuItem(
-            text = stringResource(id = R.string.settings),
-            icon = AppIcons.Settings,
-            onClick = {
-                closeDropdownMenu()
-                navigateToSettings()
-            }
-        )
     }
 }
 
 @Composable
-private fun PhysicalVolumeButtonsHandler(
-    upAction: PhysicalVolumeButtonAction,
-    downAction: PhysicalVolumeButtonAction,
-    remoteViewModel: RemoteViewModel
-) {
-    if(upAction != PhysicalVolumeButtonAction.DEFAULT || downAction != PhysicalVolumeButtonAction.DEFAULT) {
-        PhysicalVolumeButtonsHandler(
-            onVolumeUpPressed = {
-                upAction.doPhysicalVolumeAction {
-                    remoteViewModel.sendReport(it.hidReportId, it.pressedBytes)
-                }
-            },
-            onVolumeUpReleased = {
-                upAction.doPhysicalVolumeAction {
-                    remoteViewModel.sendReport(it.hidReportId, it.releasedBytes)
-                }
-            },
-            onVolumeDownPressed = {
-                downAction.doPhysicalVolumeAction {
-                    remoteViewModel.sendReport(it.hidReportId, it.pressedBytes)
-                }
-            },
-            onVolumeDownReleased = {
-                downAction.doPhysicalVolumeAction {
-                    remoteViewModel.sendReport(it.hidReportId, it.releasedBytes)
-                }
-            }
-        )
-    }
-}
-
-private fun PhysicalVolumeButtonAction.doPhysicalVolumeAction(
-    sendReport: (PhysicalVolumeButtonAction) -> Unit
-): Boolean {
-    return when (this) {
-        PhysicalVolumeButtonAction.DEFAULT -> false
-        else -> { sendReport(this); true }
+private fun ToolIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+        Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
     }
 }

@@ -1,27 +1,52 @@
 package com.atharok.btremote.ui.views.mouse
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.atharok.btremote.R
-import com.atharok.btremote.common.utils.AppIcons
-import com.atharok.btremote.common.utils.Ref
 import com.atharok.btremote.domain.entities.remoteInput.MouseAction
-import com.atharok.btremote.ui.components.customButtons.EmptySurfaceButton
-import com.atharok.btremote.ui.components.customButtons.IconHoldButton
+import com.atharok.btremote.ui.components.customButtons.IconSurfaceButton
+
+private data class MouseButton(val label: Int, val icon: Int, val action: MouseAction, val weight: Float)
+
+private val mouseButtons = listOf(
+    MouseButton(R.string.pico_mouse_left, R.drawable.ic_mouse_button_left, MouseAction.MOUSE_CLICK_LEFT, 3f),
+    MouseButton(R.string.pico_mouse_middle, R.drawable.ic_mouse_button_middle, MouseAction.MOUSE_CLICK_MIDDLE, 2f),
+    MouseButton(R.string.pico_mouse_right, R.drawable.ic_mouse_button_right, MouseAction.MOUSE_CLICK_RIGHT, 3f)
+)
 
 @Composable
 fun MousePadLayout(
@@ -29,174 +54,126 @@ fun MousePadLayout(
     scrollSpeed: Float,
     shouldInvertMouseScrollingDirection: Boolean,
     useGyroscope: Boolean,
+    onGyroscopeChange: (Boolean) -> Unit,
     sendMouseInput: (MouseAction, Float, Float, Float) -> Unit,
+    onEnterPressed: () -> Unit,
+    onEscPressed: () -> Unit,
+    showHint: Boolean,
+    onInteraction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val mouseAction: Ref<MouseAction> = remember { Ref(MouseAction.NONE) }
+    var heldButton by remember { mutableStateOf(MouseAction.NONE) }
+    val sendInput by rememberUpdatedState(sendMouseInput)
+    val view = LocalView.current
+    val radius = dimensionResource(R.dimen.card_corner_radius)
 
-    if(useGyroscope) {
-        MouseGyroscope(
-            mouseSpeed = mouseSpeed,
-            onMousePositionChange = { x: Float, y: Float ->
-                sendMouseInput(mouseAction.value, x, y, 0f)
-            }
-        )
+    DisposableEffect(Unit) {
+        onDispose {
+            if (heldButton != MouseAction.NONE) sendInput(MouseAction.NONE, 0f, 0f, 0f)
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        if (heldButton != MouseAction.NONE) {
+            heldButton = MouseAction.NONE
+            sendInput(MouseAction.NONE, 0f, 0f, 0f)
+        }
     }
 
-    Column(modifier) {
-        Row(
-            modifier = Modifier
-                .weight(0.8f)
-                .padding(bottom = dimensionResource(id = R.dimen.padding_min))
-        ) {
+    if (useGyroscope) {
+        MouseGyroscope(mouseSpeed, onMousePositionChange = { x, y ->
+            sendInput(heldButton, x, y, 0f)
+        })
+    }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.fillMaxWidth().weight(4f)) {
             MousePad(
                 mouseSpeed = mouseSpeed,
                 scrollSpeed = scrollSpeed,
-                sendMouseAction = {
-                    mouseAction.value = it
-                    sendMouseInput(mouseAction.value, 0f, 0f, 0f)
+                onClick = { action ->
+                    if (heldButton == MouseAction.NONE) {
+                        sendInput(action, 0f, 0f, 0f)
+                        sendInput(MouseAction.NONE, 0f, 0f, 0f)
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        true
+                    } else false
                 },
-                sendMousePosition = { x: Float, y: Float ->
-                    sendMouseInput(mouseAction.value, x, y, 0f)
+                sendMousePosition = { x, y -> sendInput(heldButton, x, y, 0f) },
+                sendMouseScroll = { wheel ->
+                    sendInput(heldButton, 0f, 0f, if (shouldInvertMouseScrollingDirection) -wheel else wheel)
                 },
-                sendMouseScroll = { wheel: Float ->
-                    val mouseWheel = wheel * if(shouldInvertMouseScrollingDirection) -1f else 1f
-                    sendMouseInput(mouseAction.value, 0f, 0f, mouseWheel)
-                },
-                shape = RoundedCornerShape(
-                    topStart = dimensionResource(id = R.dimen.card_corner_radius),
-                    topEnd = 0.dp,
-                    bottomEnd = 0.dp,
-                    bottomStart = 0.dp
-                ),
-                modifier = Modifier
-                    .weight(0.85f)
-                    .padding(end = dimensionResource(id = R.dimen.padding_min))
+                showHint = showHint,
+                onInteraction = onInteraction,
+                shape = RoundedCornerShape(topStart = radius, topEnd = radius),
+                modifier = Modifier.fillMaxSize()
             )
-
-            ScrollMouseButtonsLayout(
-                scrollSpeed = scrollSpeed,
-                sendMouseScroll = {
-                    sendMouseInput(mouseAction.value, 0f, 0f, it)
+            Row(
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FilledTonalButton(
+                    onClick = {
+                        onEscPressed()
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    },
+                    modifier = Modifier.height(48.dp),
+                    shape = RoundedCornerShape(8.dp)
+                ) { Text("Esc") }
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Row(
+                        modifier = Modifier.height(48.dp)
+                            .toggleable(value = useGyroscope, role = Role.Switch, onValueChange = onGyroscopeChange)
+                            .padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(stringResource(R.string.pico_gyroscope), style = MaterialTheme.typography.labelMedium)
+                        Switch(checked = useGyroscope, onCheckedChange = null)
+                    }
+                }
+            }
+            FilledTonalButton(
+                onClick = {
+                    onEnterPressed()
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 },
-                modifier = Modifier
-                    .weight(0.15f)
-                    .padding(start = dimensionResource(id = R.dimen.padding_min))
-            )
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 8.dp)
+                    .width(100.dp).height(48.dp),
+                shape = RoundedCornerShape(8.dp)
+            ) { Text("Enter") }
         }
 
-        MouseButtonsLayout(
-            sendMouseAction = {
-                mouseAction.value = it
-                sendMouseInput(mouseAction.value, 0f, 0f, 0f)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.2f)
-                .padding(top = dimensionResource(id = R.dimen.padding_min))
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            for ((label, icon, action, weight) in mouseButtons) {
+                IconSurfaceButton(
+                    image = ImageVector.vectorResource(icon),
+                    contentDescription = stringResource(label),
+                    touchDown = {
+                        if (heldButton == MouseAction.NONE) {
+                            heldButton = action
+                            sendInput(action, 0f, 0f, 0f)
+                        }
+                    },
+                    touchUp = {
+                        if (heldButton == action) {
+                            heldButton = MouseAction.NONE
+                            sendInput(MouseAction.NONE, 0f, 0f, 0f)
+                        }
+                    },
+                    modifier = Modifier.weight(weight).fillMaxHeight(),
+                    shape = RoundedCornerShape(
+                        bottomStart = if (action == MouseAction.MOUSE_CLICK_LEFT) radius else 0.dp,
+                        bottomEnd = if (action == MouseAction.MOUSE_CLICK_RIGHT) radius else 0.dp
+                    )
+                )
+            }
+        }
     }
 }
-
-// ---- Mouse buttons ----
-
-@Composable
-private fun MouseButtonsLayout(
-    sendMouseAction: (MouseAction) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.Absolute.Left) {
-
-        // Start
-        EmptySurfaceButton(
-            touchDown = { sendMouseAction(MouseAction.MOUSE_CLICK_LEFT) },
-            touchUp = { sendMouseAction(MouseAction.NONE) },
-            modifier = Modifier
-                .weight(0.38f)
-                .fillMaxHeight()
-                .absolutePadding(right = dimensionResource(id = R.dimen.padding_min)),
-            shape = AbsoluteRoundedCornerShape(
-                topLeft = 0.dp,
-                topRight = 0.dp,
-                bottomRight = 0.dp,
-                bottomLeft = dimensionResource(id = R.dimen.card_corner_radius)
-            )
-        )
-
-        // Center
-        EmptySurfaceButton(
-            touchDown = { sendMouseAction(MouseAction.MOUSE_CLICK_MIDDLE) },
-            touchUp = { sendMouseAction(MouseAction.NONE) },
-            modifier = Modifier
-                .weight(0.24f)
-                .fillMaxHeight()
-                .padding(
-                    horizontal = dimensionResource(id = R.dimen.padding_min)
-                ),
-            shape = RectangleShape
-        )
-
-        // End
-        EmptySurfaceButton(
-            touchDown = { sendMouseAction(MouseAction.MOUSE_CLICK_RIGHT) },
-            touchUp = { sendMouseAction(MouseAction.NONE) },
-            modifier = Modifier
-                .weight(0.38f)
-                .fillMaxHeight()
-                .absolutePadding(left = dimensionResource(id = R.dimen.padding_min)),
-            shape = AbsoluteRoundedCornerShape(
-                topLeft = 0.dp,
-                topRight = 0.dp,
-                bottomRight = dimensionResource(id = R.dimen.card_corner_radius),
-                bottomLeft = 0.dp
-            )
-        )
-    }
-}
-
-// ---- Scroll Up/Down buttons ----
-
-@Composable
-private fun ScrollMouseButtonsLayout(
-    scrollSpeed: Float,
-    sendMouseScroll: (Float) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        IconHoldButton(
-            image = AppIcons.MouseScrollUp,
-            contentDescription = stringResource(id = R.string.mouse_wheel_up),
-            onHold = {
-                sendMouseScroll(1f)
-            },
-            onRelease = {
-                sendMouseScroll(0f)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.5f)
-                .padding(bottom = dimensionResource(id = R.dimen.padding_min)),
-            durationBetweenRepeatsInMillis = getScrollDurationBetweenRepeats(scrollSpeed),
-            shape = RoundedCornerShape(topEnd = dimensionResource(id = R.dimen.card_corner_radius))
-        )
-
-        IconHoldButton(
-            image = AppIcons.MouseScrollDown,
-            contentDescription = stringResource(id = R.string.mouse_wheel_down),
-            onHold = {
-                sendMouseScroll(-1f)
-            },
-            onRelease = {
-                sendMouseScroll(0f)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.5f)
-                .padding(top = dimensionResource(id = R.dimen.padding_min)),
-            durationBetweenRepeatsInMillis = getScrollDurationBetweenRepeats(scrollSpeed),
-            shape = RectangleShape
-        )
-    }
-}
-
-private fun getScrollDurationBetweenRepeats(speed: Float): Long = speed.takeIf { it > 0f }?.let { (100f / it).toLong().coerceIn(16L, 200L) } ?: 100L

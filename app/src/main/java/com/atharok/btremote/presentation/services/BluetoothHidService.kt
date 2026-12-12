@@ -216,6 +216,7 @@ class BluetoothHidService : Service() {
 
     companion object {
         fun start(context: Context) {
+            if (BluetoothClipboardReceiver.isEnabled(context)) return
             val serviceIntent = Intent(context, BluetoothHidService::class.java)
             context.startForegroundService(serviceIntent)
         }

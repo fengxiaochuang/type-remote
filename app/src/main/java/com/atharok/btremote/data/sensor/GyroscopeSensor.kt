@@ -4,20 +4,13 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.hardware.display.DisplayManager
-import android.view.Display
-import android.view.Surface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class GyroscopeSensor(
-    private val sensorManager: SensorManager,
-    displayManager: DisplayManager
-): SensorEventListener {
+class GyroscopeSensor(private val sensorManager: SensorManager) : SensorEventListener {
 
     private val gyroscope: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-    private val display: Display? = displayManager.getDisplay(Display.DEFAULT_DISPLAY)
 
     private val _gyroscopePositionsState: MutableStateFlow<Triple<Float, Float, Float>> = MutableStateFlow(Triple(0f, 0f, 0f))
     val gyroscopePositionsState: StateFlow<Triple<Float, Float, Float>> = _gyroscopePositionsState.asStateFlow()
@@ -30,9 +23,8 @@ class GyroscopeSensor(
 
     fun stopListening() {
         sensorManager.unregisterListener(this)
+        _gyroscopePositionsState.value = Triple(0f, 0f, 0f)
     }
-
-    fun getDisplayRotation(): Int = display?.rotation ?: Surface.ROTATION_0
 
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type == Sensor.TYPE_GYROSCOPE) {

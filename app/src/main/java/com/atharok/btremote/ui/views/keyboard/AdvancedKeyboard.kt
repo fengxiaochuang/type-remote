@@ -13,10 +13,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.atharok.btremote.R
+import com.atharok.btremote.common.utils.REMOTE_INPUT_NONE
 import com.atharok.btremote.common.utils.getAdvancedKeyboardLayout
 import com.atharok.btremote.domain.entities.remoteInput.keyboard.KeyboardLanguage
 import com.atharok.btremote.domain.entities.remoteInput.keyboard.advancedKeyboard.AdvancedKeyboardKey
@@ -84,8 +87,13 @@ fun AdvancedKeyboard(
         keyboardLayout = getAdvancedKeyboardLayout(keyboardLanguage)
     }
 
-    LaunchedEffect(modifierKeyByte, keyByte) {
-        sendKeyboardKeyReport(byteArrayOf(modifierKeyByte, keyByte))
+    val sendReport by rememberUpdatedState(sendKeyboardKeyReport)
+    DisposableEffect(Unit) {
+        onDispose {
+            if (modifierKeyByte != 0.toByte() || keyByte != 0.toByte()) {
+                sendReport(REMOTE_INPUT_NONE)
+            }
+        }
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -109,21 +117,23 @@ fun AdvancedKeyboard(
                         keyboardRow.forEach { keyboardKey: AdvancedKeyboardKey ->
                             keyboardKey.KeyboardKeyView(
                                 touchDown = {
-                                    if (keyboardKey is TextAdvancedKeyboardKey) {
-                                        modifierKeyByte = (modifierKeyByte + it).toByte()
+                                    if (keyboardKey is TextAdvancedKeyboardKey && keyboardKey.isModifier) {
+                                        modifierKeyByte = (modifierKeyByte.toInt() or it.toInt()).toByte()
                                     } else {
                                         keyByte = it
                                     }
+                                    sendReport(byteArrayOf(modifierKeyByte, keyByte))
                                 },
                                 touchUp = {
-                                    if (keyboardKey is TextAdvancedKeyboardKey) {
-                                        modifierKeyByte = (modifierKeyByte - it).toByte()
+                                    if (keyboardKey is TextAdvancedKeyboardKey && keyboardKey.isModifier) {
+                                        modifierKeyByte = (modifierKeyByte.toInt() and it.toInt().inv()).toByte()
                                     } else {
                                         // If 'it' is the last input pressed
                                         if (it == keyByte) {
                                             keyByte = 0x00
                                         }
                                     }
+                                    sendReport(byteArrayOf(modifierKeyByte, keyByte))
                                 },
                                 modifier = Modifier.weight(keyboardKey.weight),
                                 shape = shape,

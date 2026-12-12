@@ -7,8 +7,8 @@ import com.atharok.btremote.domain.entities.settings.ThemeEntity
 const val NOTIFICATION_ID = 1
 const val NOTIFICATION_CHANNEL_ID = "notificationChannelId"
 
-const val SOURCE_CODE_LINK = "https://gitlab.com/Atharok/BtRemote"
-const val WEB_SITE_LINK = "https://atharok.gitlab.io/site/projects/bt-remote/"
+const val SOURCE_CODE_LINK = ""
+const val WEB_SITE_LINK = ""
 
 const val DATA_STORE_PREFERENCES_SETTINGS_NAME = "dataStoreSettings"
 
@@ -25,7 +25,6 @@ const val DEFAULT_MOUSE_SCROLL_SPEED: Float = 1f
 const val DEFAULT_SHOULD_INVERT_MOUSE_SCROLLING_DIRECTION: Boolean = false
 const val DEFAULT_USE_GYROSCOPE: Boolean = false
 const val TAP_DURATION_MAX: Long = 200L
-const val TAP_DRIFT_MAX_PX: Float = 5f
 
 // ---- Keyboard ----
 val DEFAULT_KEYBOARD_LANGUAGE: KeyboardLanguage = KeyboardLanguage.ENGLISH_US

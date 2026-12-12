@@ -16,7 +16,5 @@ class GyroscopeSensorViewModel(
         useCase.stopListening()
     }
 
-    fun getDisplayRotation(): Int = useCase.getDisplayRotation()
-
     val positions: StateFlow<Triple<Float, Float, Float>> get() = useCase.getPositions()
 }

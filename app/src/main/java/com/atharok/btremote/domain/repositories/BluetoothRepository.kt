@@ -3,6 +3,7 @@ package com.atharok.btremote.domain.repositories
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.atharok.btremote.domain.entities.DeviceEntity
 import com.atharok.btremote.domain.entities.DeviceHidConnectionState
+import com.atharok.btremote.domain.entities.remoteInput.keyboard.TextSendResult
 import com.atharok.btremote.domain.entities.remoteInput.keyboard.virtualKeyboard.VirtualKeyboardLayout
 import com.atharok.btremote.domain.resources.Result
 import kotlinx.coroutines.flow.StateFlow
@@ -46,9 +47,11 @@ interface BluetoothRepository {
 
     fun sendReport(id: Int, bytes: ByteArray): Boolean
 
+    suspend fun sendKeyboardSequence(reports: List<ByteArray>, intervalMs: Long): Boolean
+
     suspend fun sendTextReport(
         text: String,
         virtualKeyboardLayout: VirtualKeyboardLayout,
         shouldSendEnter: Boolean
-    ): Boolean
+    ): TextSendResult
 }

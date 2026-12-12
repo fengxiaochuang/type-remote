@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-        Information for Translators.
-        The "app_name" field corresponds to the name of the application as it appears in the Launcher.
-        You are free to translate it if it is relevant in your language.
-        However, this is optional, and you can retain the term "BT Remote".
-        If you choose to translate it, ensure that the name is 11 characters or fewer if possible.
-        If the text exceeds 11 characters, it's not a problem, but it may not display entirely in all launchers.
-    -->
-    <string name="app_name">BT Remote</string>
     <string name="bluetooth_permission_denied_message">您已拒绝蓝牙访问。</string>
     <string name="activation">激活</string>
     <string name="bluetooth_disabled_message">必须启用设备上的蓝牙才能连接到远程设备。</string>
@@ -83,7 +74,7 @@
     <string name="help">帮助</string>
     <string name="help_missing_device_title">缺少设备</string>
     <string name="help_device_failed_connection_title">连接失败</string>
-    <string name="help_device_failed_connection_check_1">• 确保远程设备在 Android 或 Android TV 上运行。</string>
+    <string name="help_device_failed_connection_check_1">• 确保远程设备在 Android 或 macOS/iOS/iPadOS/tvOS/Windows/Linux 上运行。</string>
     <string name="help_device_failed_connection_check_2">• 确保已启用远程设备上的蓝牙。</string>
     <string name="help_device_failed_connection_check_3">• 确保设备彼此距离足够近。</string>
     <string name="help_device_failed_connection_check_4">• 尝试多连接几次。</string>
@@ -95,8 +86,8 @@
     <string name="help_pairing_missing_device_check_2">• 确保在远程设备上启用蓝牙可见性。</string>
     <string name="help_pairing_missing_device_check_location_for_android_11_or_less">• 确保您的设备上启用了定位服务。</string>
     <string name="help_pairing_connection_initialization_error_message_1">如果您已成功配对两个装置，但遇到错误“%1$s”或“%2$s”：</string>
-    <string name="help_remote_control_buttons_are_not_working_title">遥控按钮</string>
-    <string name="help_remote_control_buttons_are_not_working_message">如果键盘、鼠标或某些按键不起作用，请按照以下说明操作：</string>
+    <string name="help_remote_control_buttons_are_not_working_title">键盘和触控板没有响应</string>
+    <string name="help_remote_control_buttons_are_not_working_message">蓝牙连接成功后，如果目标设备收不到按键或触控板操作，可以尝试以下步骤：</string>
     <string name="help_remote_control_buttons_are_not_working_check_2">• 断开与远程设备的连接。</string>
     <string name="help_remote_control_buttons_are_not_working_check_3">• 在本设备和远程设备上解除设备配对。</string>
     <string name="help_remote_control_buttons_are_not_working_check_4">• 然后，使用此应用程序重新配对两个设备。</string>
@@ -185,7 +176,7 @@
     <string name="touchpad_description">通过触摸手势进行导航</string>
     <string name="tv">电视</string>
     <string name="keyboard_bulgarian">保加利亚语</string>
-    <string name="help_remote_control_buttons_are_not_working_message_2">每个使用 HID 协议的应用程序可能依赖于不同的配置文件。如果您之前已通过其他应用程序配对过设备，则可能需要重新配对以重置配置文件。如果没有此步骤，按钮可能无法按预期运行或可能发送不正确的值。</string>
+    <string name="help_remote_control_buttons_are_not_working_message_2">目标设备可能还在使用之前配对时保存的键盘或鼠标配置。重新配对后，再试一次按键和触控板操作。</string>
     <string name="connected_off">未连接设备</string>
     <string name="open">打开</string>
     <string name="integrate_advanced_keyboard_into_the_view">将高级键盘集成到视图中</string>
@@ -234,4 +225,69 @@
     <string name="mouse_scroll_speed">滚动速度</string>
     <string name="show_remote_buttons_in_notification">在通知中显示遥控按钮</string>
     <string name="keyboard_arabic">阿拉伯语</string>
+    <string name="pico_touchpad">触控板</string>
+    <string name="pico_gyroscope">陀螺仪</string>
+    <string name="pico_touchpad_gesture_hint">轻点左击 · 长按松手右击 · 双指滚动</string>
+    <string name="pico_modifier_pending">下一键生效</string>
+    <string name="pico_previous_field">上一个输入框</string>
+    <string name="pico_upper_character">输入 %1$s</string>
+    <string name="pico_send_text">发送文字</string>
+    <string name="pico_mouse_left">左键</string>
+    <string name="pico_mouse_middle">中键</string>
+    <string name="pico_mouse_right">右键</string>
+    <string name="pico_unsupported_text">这段文字含有当前蓝牙键盘无法输入的字符，已保留原文。</string>
+    <string name="pico_sending_text">正在通过蓝牙发送…</string>
+    <string name="pico_text_sent">已发送按键</string>
+    <string name="pico_text_send_failed">发送中断。请检查目标设备的连接和输入框。</string>
+    <string name="pico_paste_phone_clipboard">粘贴手机剪贴板</string>
+    <string name="pico_letter_keys">字母键盘</string>
+    <string name="pico_extended_keys">扩展键</string>
+    <string name="pico_space_key">空格</string>
+    <string name="pico_shifted_key">%1$s，按住 Shift 输入 %2$s</string>
+    <string name="pico_no_clipboard_text">手机剪贴板里没有纯文本</string>
+    <string name="pico_select_all">全选目标设备文字</string>
+    <string name="pico_copy">复制目标设备文字</string>
+    <string name="pico_host_paste">在目标设备粘贴</string>
+    <string name="pico_phone_clipboard">手机剪贴板</string>
+    <string name="pico_clipboard_history">手机剪贴板历史</string>
+    <string name="pico_empty_history">在此粘贴或发送过的文字会显示在这里。</string>
+    <string name="pico_clear_history">清空历史</string>
+    <string name="history_clipboard_tab">剪贴板</string>
+    <string name="history_macro_tab">键盘宏</string>
+    <string name="history_edit">修改</string>
+    <string name="history_undo">撤销</string>
+    <string name="history_entry_deleted">已删除剪贴板记录</string>
+    <string name="history_clear_all">清空全部</string>
+    <string name="history_clear_confirm">清空所有剪贴板历史记录？</string>
+    <plurals name="history_characters">
+        <item quantity="other">%d 个字符</item>
+    </plurals>
+    <string name="macro_loading">正在读取键盘宏…</string>
+    <string name="macro_empty">暂无键盘宏</string>
+    <string name="macro_empty_hint">点下面按钮开始，结束后会自动保存到这里。</string>
+    <string name="macro_start">开始录制</string>
+    <string name="macro_start_hint">使用应用内键盘，录完后点顶栏的「结束录制」。</string>
+    <string name="macro_finish">结束录制</string>
+    <string name="macro_play">回放</string>
+    <string name="macro_countdown">%d 秒后回放</string>
+    <string name="macro_focus_hint">请将焦点移至目标设备输入框</string>
+    <string name="macro_playing">正在回放键盘宏…</string>
+    <string name="macro_stop_play">停止回放</string>
+    <string name="macro_sent">已发送宏按键</string>
+    <string name="macro_play_failed">回放中断，请检查蓝牙连接。</string>
+    <string name="macro_deleted">已删除键盘宏</string>
+    <string name="macro_storage_error">无法读取或保存键盘宏。</string>
+    <string name="clipboard_receiver_title">接收文字</string>
+    <string name="clipboard_receiver_setup_hint">在目标设备上开启一次，并选择已配对的发送手机。</string>
+    <string name="clipboard_receiver_enable">开启接收</string>
+    <string name="clipboard_receiver_select_phone">选择发送手机</string>
+    <string name="clipboard_receiver_no_phone">请先在系统蓝牙设置中配对发送手机。</string>
+    <string name="clipboard_receiver_ready">已准备接收来自 %s 的文字</string>
+    <string name="clipboard_receiver_waiting">等待蓝牙和已配对的手机。</string>
+    <string name="clipboard_receiver_start_failed">无法启动接收，请检查蓝牙和权限。</string>
+    <string name="clipboard_receiver_unavailable">已保留原文。请在目标设备开启接收，并选择这台手机。</string>
+    <string name="clipboard_receiver_rejected">目标剪贴板写入失败，请保持目标设备解锁。</string>
+    <string name="clipboard_text_too_long">这段文字太长，请分段发送。</string>
+    <string name="clipboard_paste_key_sent">已写入目标剪贴板并发送粘贴键</string>
+    <string name="clipboard_paste_key_failed">文字已写入目标剪贴板，请重连后点粘贴图标。</string>
 </resources>

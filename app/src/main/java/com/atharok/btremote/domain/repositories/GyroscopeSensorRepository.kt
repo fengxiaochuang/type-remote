@@ -8,7 +8,5 @@ interface GyroscopeSensorRepository {
 
     fun stopListening()
 
-    fun getDisplayRotation(): Int
-
     fun getPositions(): StateFlow<Triple<Float, Float, Float>>
 }

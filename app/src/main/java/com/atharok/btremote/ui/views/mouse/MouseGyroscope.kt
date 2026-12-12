@@ -4,6 +4,7 @@ import android.view.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.atharok.btremote.presentation.viewmodel.GyroscopeSensorViewModel
 import org.koin.androidx.compose.koinViewModel
@@ -16,6 +17,7 @@ fun MouseGyroscope(
     onMousePositionChange: (Float, Float) -> Unit,
     gyroscopeSensorViewModel: GyroscopeSensorViewModel = koinViewModel()
 ) {
+    val remoteView = LocalView.current
     DisposableEffect(Unit) {
         gyroscopeSensorViewModel.startListening()
         onDispose {
@@ -25,18 +27,15 @@ fun MouseGyroscope(
 
     val positions: Triple<Float, Float, Float> = gyroscopeSensorViewModel.positions.collectAsStateWithLifecycle().value
 
-    LaunchedEffect(positions) {
+    LaunchedEffect(positions, remoteView, mouseSpeed) {
+        val rotation = remoteView.display?.rotation ?: return@LaunchedEffect
         val (x, y, z) = positions
-        val (dx, dy) = calculateMouseDirection(
-            x, y, z,
-            gyroscopeSensorViewModel.getDisplayRotation(),
-            mouseSpeed
-        )
-        onMousePositionChange(dx, dy)
+        val (dx, dy) = calculateMouseDirection(x, y, z, rotation, mouseSpeed)
+        if (dx != 0f || dy != 0f) onMousePositionChange(dx, dy)
     }
 }
 
-private fun calculateMouseDirection(
+internal fun calculateMouseDirection(
     x: Float, y: Float, z: Float,
     rotation: Int,
     speed: Float

@@ -14,7 +14,5 @@ class GyroscopeSensorRepositoryImpl(private val sensor: GyroscopeSensor): Gyrosc
         sensor.stopListening()
     }
 
-    override fun getDisplayRotation(): Int = sensor.getDisplayRotation()
-
     override fun getPositions(): StateFlow<Triple<Float, Float, Float>> = sensor.gyroscopePositionsState
 }

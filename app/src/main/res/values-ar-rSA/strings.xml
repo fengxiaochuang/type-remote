@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">جهاز تحكم عن بعد</string>
     <string name="open">أفتح</string>
     <string name="close">أغلق</string>
     <string name="error">خطأ</string>

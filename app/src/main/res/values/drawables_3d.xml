@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<resources>
+    <item type="mipmap" name="ic_launcher">@mipmap/ic_spatial_launcher</item>
+    <item type="mipmap" name="ic_launcher_round">@mipmap/ic_spatial_launcher</item>
+    <array name="icon_sdf_list">
+        <item>@drawable/icon_3d_sdf_0</item>
+    </array>
+    <array name="icon_3d_list">
+        <item>@drawable/icon_3d_layer_0</item>
+    </array>
+</resources>

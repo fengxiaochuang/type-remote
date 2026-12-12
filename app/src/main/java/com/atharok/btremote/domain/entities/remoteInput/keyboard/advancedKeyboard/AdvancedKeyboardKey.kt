@@ -58,7 +58,8 @@ data class TextAdvancedKeyboardKey(
     override val byte: Byte,
     override val weight: Float,
     val text: String,
-    val textAlign: TextAlign = TextAlign.Center
+    val textAlign: TextAlign = TextAlign.Center,
+    val isModifier: Boolean = false
 ): AdvancedKeyboardKey() {
 
     @Composable

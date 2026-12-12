@@ -116,12 +116,14 @@ abstract class AdvancedKeyboardLayout(protected val context: Context) {
             arrayOf(
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_SHIFT_LEFT.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.shift),
                     textAlign = TextAlign.Start
                 ),
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_META_LEFT.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.meta),
                     textAlign = TextAlign.Start
@@ -140,12 +142,14 @@ abstract class AdvancedKeyboardLayout(protected val context: Context) {
                 ),
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_META_RIGHT.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.meta),
                     textAlign = TextAlign.End
                 ),
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_SHIFT_RIGHT.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.shift),
                     textAlign = TextAlign.End
@@ -156,12 +160,14 @@ abstract class AdvancedKeyboardLayout(protected val context: Context) {
             arrayOf(
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_CTRL_LEFT.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.ctrl),
                     textAlign = TextAlign.Start
                 ),
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_ALT.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.alt),
                     textAlign = TextAlign.Center
@@ -172,12 +178,14 @@ abstract class AdvancedKeyboardLayout(protected val context: Context) {
                 ),
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_ALT_GR.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.alt_gr),
                     textAlign = TextAlign.Center
                 ),
                 TextAdvancedKeyboardKey(
                     byte = KeyboardKey.KEY_CTRL_RIGHT.byte,
+                    isModifier = true,
                     weight = 1f,
                     text = context.getString(R.string.ctrl),
                     textAlign = TextAlign.End

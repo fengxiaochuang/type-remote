@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-        Information for Translators.
-        The "app_name" field corresponds to the name of the application as it appears in the Launcher.
-        You are free to translate it if it is relevant in your language.
-        However, this is optional, and you can retain the term "BT Remote".
-        If you choose to translate it, ensure that the name is 11 characters or fewer if possible.
-        If the text exceeds 11 characters, it's not a problem, but it may not display entirely in all launchers.
-    -->
-    <string name="app_name">Χειριστήριο BT</string>
     <string name="close">Κλείσιμο</string>
     <string name="error">Σφάλμα</string>
     <string name="retry">Επανάληψη</string>
@@ -133,7 +124,7 @@
     <string name="help_missing_device_message">Εάν η απομακρυσμένη συσκευή δεν εμφανίζεται στη λίστα των συζευγμένων συσκευών, πρέπει να την αντιστοιχίσετε πατώντας το εικονίδιο στην επάνω γραμμή.</string>
     <string name="help_device_failed_connection_title">Αποτυχία σύνδεσης</string>
     <string name="help_device_failed_connection_message_1">Εάν δεν μπορείτε να συνδεθείτε στην απομακρυσμένη συσκευή, φροντίστε να ακολουθήσετε τις παρακάτω οδηγίες:</string>
-    <string name="help_device_failed_connection_check_1">• Βεβαιωθείτε ότι η απομακρυσμένη συσκευή λειτουργεί σε Android ή Android TV.</string>
+    <string name="help_device_failed_connection_check_1">• Βεβαιωθείτε ότι η απομακρυσμένη συσκευή λειτουργεί σε Android ή macOS/iOS/iPadOS/tvOS/Windows/Linux.</string>
     <string name="help_device_failed_connection_check_2">• Βεβαιωθείτε ότι η λειτουργία Bluetooth είναι ενεργοποιημένη στην απομακρυσμένη συσκευή.</string>
     <string name="help_device_failed_connection_check_3">• Βεβαιωθείτε ότι και οι δύο συσκευές είναι αρκετά κοντά η μία στην άλλη.</string>
     <string name="help_device_failed_connection_check_4">• Δοκιμάστε να συνδεθείτε πολλές φορές.</string>

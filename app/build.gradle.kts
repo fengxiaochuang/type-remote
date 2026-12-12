@@ -16,11 +16,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.atharok.btremote"
+        applicationId = "io.github.fengxiaochuang.typeremote"
         minSdk = 28
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.12.1"
+        versionCode = 9
+        versionName = "0.0.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

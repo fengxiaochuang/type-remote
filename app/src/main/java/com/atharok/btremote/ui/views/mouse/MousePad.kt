@@ -1,171 +1,139 @@
 package com.atharok.btremote.ui.views.mouse
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import com.atharok.btremote.common.utils.Ref
-import com.atharok.btremote.common.utils.TAP_DRIFT_MAX_PX
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.atharok.btremote.R
 import com.atharok.btremote.common.utils.TAP_DURATION_MAX
 import com.atharok.btremote.domain.entities.remoteInput.MouseAction
 import com.atharok.btremote.ui.components.DefaultElevatedCard
+import kotlinx.coroutines.delay
+
+private const val LONG_PRESS_MILLIS = 450L
+private const val SCROLL_STEP_PIXELS = 20f
+
+internal fun mousePadClick(fingers: Int, durationMillis: Long, moved: Boolean): MouseAction? {
+    if (moved) return null
+    return when (fingers) {
+        1 -> if (durationMillis >= LONG_PRESS_MILLIS) MouseAction.MOUSE_CLICK_RIGHT else MouseAction.MOUSE_CLICK_LEFT
+        2 -> if (durationMillis < LONG_PRESS_MILLIS) MouseAction.MOUSE_CLICK_RIGHT else null
+        3 -> if (durationMillis < TAP_DURATION_MAX) MouseAction.MOUSE_CLICK_MIDDLE else null
+        else -> null
+    }
+}
 
 @Composable
 fun MousePad(
     mouseSpeed: Float,
     scrollSpeed: Float,
-    sendMouseAction: (input: MouseAction) -> Unit,
+    onClick: (MouseAction) -> Boolean,
     sendMousePosition: (Float, Float) -> Unit,
     sendMouseScroll: (Float) -> Unit,
+    showHint: Boolean,
+    onInteraction: () -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier
 ) {
-    val tapStartTimestamp = remember { Ref(0L) }
-    val tapFingerCount = remember { Ref(0) }
-    val tapAccumulatedDrift = remember { Ref(0f) }
-    val scrollAccumulator = remember { Ref(0f) }
+    val click by rememberUpdatedState(onClick)
+    val move by rememberUpdatedState(sendMousePosition)
+    val scroll by rememberUpdatedState(sendMouseScroll)
+    val interact by rememberUpdatedState(onInteraction)
+    var clickSequence by remember { mutableIntStateOf(0) }
+    var flash by remember { mutableStateOf(false) }
+    LaunchedEffect(clickSequence) {
+        if (clickSequence > 0) {
+            flash = true
+            delay(130)
+            flash = false
+        }
+    }
 
-    DefaultElevatedCard(
-        modifier = modifier,
-        shape = shape
-    ) {
+    DefaultElevatedCard(modifier = modifier, shape = shape) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
+            modifier = Modifier.fillMaxSize()
+                .background(if (flash) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                .pointerInput(mouseSpeed, scrollSpeed) {
+                    val driftLimit = 6.dp.toPx()
                     awaitEachGesture {
-                        awaitFirstDown()
+                        val down = awaitFirstDown()
+                        var maxFingers = currentEvent.changes.count { it.pressed }
+                        var drift = 0f
+                        var scrollRemainder = 0f
+                        var moved = false
                         while (true) {
-                            val event = awaitPointerEvent()
-                            val inputChanges = event.changes
+                            val changes = awaitPointerEvent().changes
+                            if (changes.any { it.isConsumed }) break
+                            val pressed = changes.filter { it.pressed }
+                            maxFingers = maxOf(maxFingers, pressed.size)
+                            drift += changes.maxOf { it.positionChange().getDistance() }
+                            if (!moved && drift > driftLimit) {
+                                moved = true
+                                interact()
+                            }
 
-                            doMove(
-                                mouseSpeed = mouseSpeed,
-                                inputChanges = inputChanges,
-                                sendMousePosition = sendMousePosition
-                            )
+                            if (pressed.isEmpty()) {
+                                val duration = changes.maxOf { it.uptimeMillis } - down.uptimeMillis
+                                val action = mousePadClick(maxFingers, duration, moved)
+                                if (action != null && click(action)) {
+                                    clickSequence++
+                                    interact()
+                                }
+                                changes.forEach { it.consume() }
+                                break
+                            }
 
-                            doTap(
-                                inputChanges = inputChanges,
-                                tapStartTimestamp = tapStartTimestamp.value,
-                                onTapStartTimestampChange = { tapStartTimestamp.value = it },
-                                tapFingerCount = tapFingerCount.value,
-                                onTapFingerCountChange = { tapFingerCount.value = it },
-                                tapAccumulatedDrift = tapAccumulatedDrift.value,
-                                onTapAccumulatedDriftChange = { tapAccumulatedDrift.value = it },
-                                sendMouseAction = sendMouseAction
-                            )
-
-                            doWheel(
-                                inputChanges = inputChanges,
-                                scrollSpeed = scrollSpeed,
-                                scrollAccumulator = scrollAccumulator,
-                                sendMouseScroll = sendMouseScroll
-                            )
-
-                            inputChanges.forEach { it.consume() }
-
+                            if (moved && maxFingers == 1) {
+                                val delta = pressed.single().positionChange()
+                                if (delta.x != 0f || delta.y != 0f) move(delta.x * mouseSpeed, delta.y * mouseSpeed)
+                            } else if (moved && maxFingers == 2 && pressed.size == 2) {
+                                scrollRemainder += pressed.map { it.positionChange().y }.average().toFloat()
+                                val steps = (scrollRemainder / SCROLL_STEP_PIXELS).toInt()
+                                if (steps != 0) {
+                                    scroll(steps * scrollSpeed)
+                                    scroll(0f)
+                                    scrollRemainder -= steps * SCROLL_STEP_PIXELS
+                                }
+                            }
+                            changes.forEach { it.consume() }
                         }
                     }
                 }
-        )
-    }
-}
-
-// ---- Actions ----
-
-private fun doMove(
-    mouseSpeed: Float,
-    inputChanges: List<PointerInputChange>,
-    sendMousePosition: (Float, Float) -> Unit
-) {
-    if(inputChanges.size != 1) return
-    val delta: Offset = inputChanges.first().positionChange()
-    sendMousePosition(delta.x * mouseSpeed, delta.y * mouseSpeed)
-}
-
-private fun doTap(
-    inputChanges: List<PointerInputChange>,
-    tapStartTimestamp: Long,
-    onTapStartTimestampChange: (Long) -> Unit,
-    tapFingerCount: Int,
-    onTapFingerCountChange: (Int) -> Unit,
-    tapAccumulatedDrift: Float,
-    onTapAccumulatedDriftChange: (Float) -> Unit,
-    sendMouseAction: (input: MouseAction) -> Unit
-) {
-    // Store the maximum number of fingers that simultaneously touched the pad, used to determine
-    // the tap action (1 finger = left click, 2 fingers = right click, 3 fingers = middle click).
-    if (inputChanges.size > tapFingerCount) {
-        onTapFingerCountChange(inputChanges.size)
-    }
-
-    // If a first finger touches the pad, store the timestamp of the initial contact.
-    val isFingerDown = inputChanges.any { it.changedToDown() }
-    if (isFingerDown && tapStartTimestamp == 0L) {
-        onTapStartTimestampChange(System.currentTimeMillis())
-        return
-    }
-
-    // Track how much the fingers have moved on the pad. If they moved too much, the gesture will
-    // not be considered a tap.
-    onTapAccumulatedDriftChange(
-        tapAccumulatedDrift + inputChanges.maxOf { it.positionChange().getDistance() }
-    )
-
-    // If all fingers are lifted, check if the gesture qualifies as a tap
-    val isAllFingersUp = inputChanges.none { it.pressed }
-    if (isAllFingersUp) {
-        val tapDuration = System.currentTimeMillis() - tapStartTimestamp
-
-        if (tapDuration < TAP_DURATION_MAX && tapAccumulatedDrift < TAP_DRIFT_MAX_PX) {
-            when (tapFingerCount) {
-                1 -> sendMouseAction(MouseAction.MOUSE_CLICK_LEFT)
-                2 -> sendMouseAction(MouseAction.MOUSE_CLICK_RIGHT)
-                3 -> sendMouseAction(MouseAction.MOUSE_CLICK_MIDDLE)
+        ) {
+            if (showHint) {
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(start = 8.dp, end = 8.dp, bottom = 58.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    Text(
+                        text = stringResource(R.string.pico_touchpad_gesture_hint),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
             }
-            sendMouseAction(MouseAction.NONE)
         }
-
-        // Reset state
-        onTapStartTimestampChange(0L)
-        onTapFingerCountChange(0)
-        onTapAccumulatedDriftChange(0f)
-    }
-}
-
-private fun doWheel(
-    inputChanges: List<PointerInputChange>,
-    scrollSpeed: Float,
-    scrollAccumulator: Ref<Float>,
-    sendMouseScroll: (Float) -> Unit
-) {
-    if(inputChanges.size != 2) return
-
-    // Average the delta Y across all fingers using positionChange() for consistency
-    val avgDeltaY = inputChanges
-        .map { it.positionChange().y }
-        .average()
-        .toFloat()
-
-    if (avgDeltaY == 0f) return // Nothing to scroll
-
-    // Accumulate movement until a full scroll step is reached
-    scrollAccumulator.value += avgDeltaY
-
-    val steps = (scrollAccumulator.value / 20f).toInt()
-    if (steps != 0) {
-        sendMouseScroll(steps * scrollSpeed)
-        sendMouseScroll(0f)
-        scrollAccumulator.value -= steps * 20f
     }
 }

@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-        Information for Translators.
-        The "app_name" field corresponds to the name of the application as it appears in the Launcher.
-        You are free to translate it if it is relevant in your language.
-        However, this is optional, and you can retain the term "BT Remote".
-        If you choose to translate it, ensure that the name is 11 characters or fewer if possible.
-        If the text exceeds 11 characters, it's not a problem, but it may not display entirely in all launchers.
-    -->
-    <string name="app_name">BT Remote</string>
+    <string name="app_name" translatable="false">TypeRemote</string>
     <string name="open">Open</string>
     <string name="close">Close</string>
     <string name="error">Error</string>
@@ -244,7 +236,7 @@
     <string name="help_missing_device_message">If the remote device does not appear in the list of paired devices, you need to pair it by pressing the icon in the top bar.</string>
     <string name="help_device_failed_connection_title">Connection failure</string>
     <string name="help_device_failed_connection_message_1">If you\'re unable to connect to the remote device, please make sure to follow the instructions below:</string>
-    <string name="help_device_failed_connection_check_1">• Ensure that the remote device operates on Android or Android TV.</string>
+    <string name="help_device_failed_connection_check_1">• Ensure that the remote device operates on Android or macOS/iOS/iPadOS/tvOS/Windows/Linux.</string>
     <string name="help_device_failed_connection_check_2">• Make sure that the Bluetooth function is enabled on the remote device.</string>
     <string name="help_device_failed_connection_check_3">• Make sure that both devices are close enough to each other.</string>
     <string name="help_device_failed_connection_check_4">• Try connecting several times.</string>
@@ -262,13 +254,13 @@
     <string name="help_pairing_connection_initialization_error_message_1">If you have successfully paired both devices but encounter errors \"%1$s\" or \"%2$s\":</string>
     <string name="help_pairing_device_failed_connection_message_1">If you have successfully paired both devices but are unable to connect to the remote device, please make sure to follow the instructions below:</string>
 
-    <string name="help_remote_control_buttons_are_not_working_title">Remote control buttons</string>
-    <string name="help_remote_control_buttons_are_not_working_message">If the keyboard, mouse, or certain buttons are not functioning, follow the instructions below:</string>
+    <string name="help_remote_control_buttons_are_not_working_title">Keyboard or touchpad not responding</string>
+    <string name="help_remote_control_buttons_are_not_working_message">If the target device is connected but does not respond to the keyboard or touchpad, try these steps.</string>
     <string name="help_remote_control_buttons_are_not_working_check_1" translatable="false">@string/help_device_failed_connection_check_1</string>
     <string name="help_remote_control_buttons_are_not_working_check_2">• Disconnect from the remote device.</string>
     <string name="help_remote_control_buttons_are_not_working_check_3">• Unpair the devices, on both this device and the remote device.</string>
     <string name="help_remote_control_buttons_are_not_working_check_4">• Then, re-pair the two devices using this application.</string>
-    <string name="help_remote_control_buttons_are_not_working_message_2">Each application using the HID protocol may rely on a different profile. If you have previously paired your devices through another application, you might need to re-pair them to reset the profile. Without this step, the buttons may not function as expected or might send incorrect values.</string>
+    <string name="help_remote_control_buttons_are_not_working_message_2">The target device may still be using the keyboard or mouse configuration from a previous pairing. After pairing again, try the keyboard and touchpad.</string>
     <string name="help_keyboard_wrong_character_sent_message">If the characters being sent are incorrect, you need to configure the physical keyboard on the remote device to match the language selected in the application settings.</string>
 
     <string name="help_hid_service_not_initialized_title">HID Service Not Initialized</string>
@@ -330,4 +322,70 @@
     <string name="kotlin_serialization_id" translatable="false">org.jetbrains.kotlinx:kotlinx-serialization-json</string>
     <string name="kotlin_serialization_url" translatable="false">https://github.com/Kotlin/kotlinx.serialization</string>
 
+    <string name="pico_touchpad">Touchpad</string>
+    <string name="pico_gyroscope">Gyroscope</string>
+    <string name="pico_touchpad_gesture_hint">Tap to left-click · Hold and release to right-click · Two fingers to scroll</string>
+    <string name="pico_modifier_pending">Applies to the next key</string>
+    <string name="pico_previous_field">Previous input field</string>
+    <string name="pico_upper_character">Type %1$s</string>
+    <string name="pico_send_text">Send text</string>
+    <string name="pico_mouse_left">Left button</string>
+    <string name="pico_mouse_middle">Middle button</string>
+    <string name="pico_mouse_right">Right button</string>
+    <string name="pico_unsupported_text">The selected Bluetooth keyboard layout cannot type some of these characters. Your text is kept as entered.</string>
+    <string name="pico_sending_text">Sending via Bluetooth…</string>
+    <string name="pico_text_sent">Keystrokes sent</string>
+    <string name="pico_text_send_failed">Sending stopped. Check the target device’s connection and input field.</string>
+    <string name="pico_paste_phone_clipboard">Paste from phone</string>
+    <string name="pico_letter_keys">Letter keys</string>
+    <string name="pico_extended_keys">More keys</string>
+    <string name="pico_space_key">Space</string>
+    <string name="pico_shifted_key">%1$s, Shift types %2$s</string>
+    <string name="pico_no_clipboard_text">No plain text on the phone clipboard</string>
+    <string name="pico_select_all">Select all on target device</string>
+    <string name="pico_copy">Copy on target device</string>
+    <string name="pico_host_paste">Paste on target</string>
+    <string name="pico_phone_clipboard">Phone clipboard</string>
+    <string name="pico_clipboard_history">Phone clipboard history</string>
+    <string name="pico_empty_history">Text you paste or send here will appear in this list.</string>
+    <string name="pico_clear_history">Clear history</string>
+    <string name="history_clipboard_tab">Clipboard</string>
+    <string name="history_macro_tab">Keyboard macros</string>
+    <string name="history_edit">Edit before sending</string>
+    <string name="history_undo">Undo</string>
+    <string name="history_entry_deleted">Clipboard entry deleted</string>
+    <string name="history_clear_all">Clear all</string>
+    <string name="history_clear_confirm">Delete all clipboard history?</string>
+    <plurals name="history_characters">
+        <item quantity="one">%d character</item>
+        <item quantity="other">%d characters</item>
+    </plurals>
+    <string name="macro_loading">Loading keyboard macros…</string>
+    <string name="macro_empty">No keyboard macros</string>
+    <string name="macro_empty_hint">Start recording below. Your macro will be saved here when you finish.</string>
+    <string name="macro_start">Start recording</string>
+    <string name="macro_start_hint">Use the app keyboard, then tap Finish recording in the toolbar.</string>
+    <string name="macro_finish">Finish recording</string>
+    <string name="macro_play">Play</string>
+    <string name="macro_countdown">Playing in %d s</string>
+    <string name="macro_focus_hint">Focus the input field on the target device.</string>
+    <string name="macro_playing">Playing keyboard macro…</string>
+    <string name="macro_stop_play">Stop playback</string>
+    <string name="macro_sent">Macro keystrokes sent</string>
+    <string name="macro_play_failed">Playback interrupted. Check the Bluetooth connection.</string>
+    <string name="macro_deleted">Keyboard macro deleted</string>
+    <string name="macro_storage_error">Couldn’t read or save keyboard macros.</string>
+    <string name="clipboard_receiver_title">Receive text</string>
+    <string name="clipboard_receiver_setup_hint">Enable once on the target device, then select the paired sending phone.</string>
+    <string name="clipboard_receiver_enable">Enable receiving</string>
+    <string name="clipboard_receiver_select_phone">Select sending phone</string>
+    <string name="clipboard_receiver_no_phone">Pair the sending phone in Bluetooth settings first.</string>
+    <string name="clipboard_receiver_ready">Ready to receive from %s</string>
+    <string name="clipboard_receiver_waiting">Waiting for Bluetooth and the paired phone.</string>
+    <string name="clipboard_receiver_start_failed">Could not start receiving. Check Bluetooth and its permissions.</string>
+    <string name="clipboard_receiver_unavailable">Text was kept. Enable receiving on the target device and select this phone.</string>
+    <string name="clipboard_receiver_rejected">The target clipboard could not be written. Keep the target device unlocked.</string>
+    <string name="clipboard_text_too_long">Text is too long to send at once. Try a shorter section.</string>
+    <string name="clipboard_paste_key_sent">Text was copied on the target device and the paste shortcut was sent.</string>
+    <string name="clipboard_paste_key_failed">Text was copied on the target device. Reconnect and use the paste button.</string>
 </resources>

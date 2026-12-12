@@ -65,7 +65,6 @@
     <string name="keyboard_language_info">Asegúrate de que el idioma del teclado seleccionado coincida con el idioma configurado en el dispositivo remoto.</string>
     <string name="bluetooth_disabled_message">El Bluetooth de tu dispositivo debe estar activado para conectar con el dispositivo remoto.</string>
     <string name="bluetooth_pairing_device_not_found">No se ha detectado ningún dispositivo.</string>
-    <string name="app_name">BT Remoto</string>
     <string name="theme_black">El tema oscuro usa negro puro</string>
     <string name="mute">Silenciar</string>
     <string name="home">Inicio</string>
@@ -87,7 +86,7 @@
     <string name="notification_channel_name">Conexión Bluetooth HID</string>
     <string name="help_device_failed_connection_title">Fallo de conexión</string>
     <string name="help_device_failed_connection_message_1">Si no puedes conectarte al dispositivo remoto, sigue las instrucciones que se indican a continuación:</string>
-    <string name="help_device_failed_connection_check_1">- Asegúrese de que el dispositivo remoto funciona con Android o Android TV.</string>
+    <string name="help_device_failed_connection_check_1">- Asegúrese de que el dispositivo remoto funciona con Android o macOS/iOS/iPadOS/tvOS/Windows/Linux.</string>
     <string name="help_device_failed_connection_check_2">- Asegúrese de que la función Bluetooth está activada en el dispositivo remoto.</string>
     <string name="help_device_failed_connection_check_4">- Intenta conectarte varias veces.</string>
     <string name="help_device_failed_connection_message_2">Si a pesar de estas comprobaciones sigue sin poder conectarse al dispositivo remoto, proceda como se indica a continuación:</string>

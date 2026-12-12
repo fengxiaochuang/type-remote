@@ -86,6 +86,14 @@ fun DeviceItemView(
             name, macAddress, icon, Modifier.weight(1f)
         )
 
+        if (isFavoriteDevice) {
+            androidx.compose.material3.Icon(
+                AppIcons.Favorite,
+                contentDescription = stringResource(R.string.favorites),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+
         if(isAutoConnectDeviceAddress) {
             Surface(
                 modifier = Modifier.padding(

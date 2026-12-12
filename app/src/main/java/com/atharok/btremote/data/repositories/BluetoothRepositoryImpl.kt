@@ -7,6 +7,7 @@ import com.atharok.btremote.data.bluetooth.BluetoothScanner
 import com.atharok.btremote.data.bluetooth.BluetoothStatus
 import com.atharok.btremote.domain.entities.DeviceEntity
 import com.atharok.btremote.domain.entities.DeviceHidConnectionState
+import com.atharok.btremote.domain.entities.remoteInput.keyboard.TextSendResult
 import com.atharok.btremote.domain.entities.remoteInput.keyboard.virtualKeyboard.VirtualKeyboardLayout
 import com.atharok.btremote.domain.repositories.BluetoothRepository
 import com.atharok.btremote.domain.resources.Result
@@ -46,6 +47,9 @@ class BluetoothRepositoryImpl(
     override fun getLocalDeviceName(): String = bluetoothLocalData.getLocalDeviceName()
 
     override fun getBondedDevices(): List<DeviceEntity> = bluetoothLocalData.getBondedDevices()
+        .sortedWith(compareByDescending<DeviceEntity> { bluetoothHidCore.successfulConnections(it.macAddress) }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+            .thenBy { it.macAddress })
 
     override fun unpairDevice(address: String?): Result<Boolean> = bluetoothLocalData.unpairDevice(address)
 
@@ -83,11 +87,14 @@ class BluetoothRepositoryImpl(
         return bluetoothHidCore.sendReport(id, bytes)
     }
 
+    override suspend fun sendKeyboardSequence(reports: List<ByteArray>, intervalMs: Long): Boolean =
+        bluetoothHidCore.sendKeyboardSequence(reports, intervalMs)
+
     override suspend fun sendTextReport(
         text: String,
         virtualKeyboardLayout: VirtualKeyboardLayout,
         shouldSendEnter: Boolean
-    ): Boolean {
+    ): TextSendResult {
         return bluetoothHidCore.sendTextReport(text, virtualKeyboardLayout, shouldSendEnter)
     }
 }

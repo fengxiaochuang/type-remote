@@ -5,7 +5,6 @@ import android.bluetooth.BluetoothHidDeviceAppSdpSettings
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.hardware.SensorManager
-import android.hardware.display.DisplayManager
 import com.atharok.btremote.R
 import com.atharok.btremote.common.utils.bluetoothHidDescriptor
 import com.atharok.btremote.data.bluetooth.BluetoothHidCore
@@ -82,10 +81,6 @@ val appModules by lazy {
 private val androidModule: Module = module {
     single<SensorManager> {
         androidContext().getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    }
-
-    single<DisplayManager> {
-        androidContext().getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
     }
 
     single<BluetoothManager> {
@@ -182,7 +177,8 @@ private val viewModelModule: Module = module {
 
     viewModel {
         RemoteViewModel(
-            useCase = get<RemoteUseCase>()
+            useCase = get<RemoteUseCase>(),
+            context = androidContext()
         )
     }
 }
@@ -266,10 +262,7 @@ private val repositoryModule: Module = module {
 
 private val dataModule: Module = module {
     single {
-        GyroscopeSensor(
-            sensorManager = get<SensorManager>(),
-            displayManager = get<DisplayManager>()
-        )
+        GyroscopeSensor(sensorManager = get<SensorManager>())
     }
 
     single {

@@ -1,85 +1,40 @@
-<div align="center"><img src="assets/icon_round.png" width="192" /></div>
+# TypeRemote
 
-## <div align="center">BT Remote</div>
+用 Android 手机作为蓝牙键盘、触控板和鼠标，支持 PICO、Windows、macOS 等可接收蓝牙 HID 输入的设备。手机端提供横屏字母键盘、带数字区的功能键盘、触控板，以及剪贴板和键盘宏功能。
 
-<div align="center"><h4>An Android app that turns your smartphone into a Bluetooth remote for Android TV.</h4></div>
+## 致谢
 
-<div align="center">
-    <a href="https://f-droid.org/packages/com.atharok.btremote/" target="_blank"><img src="assets/get-it-on-f-droid-badge.png" alt="Get it on F-Droid" height="90"></a>
-    <a href="https://play.google.com/store/apps/details?id=com.atharok.btremote.gplay" target="_blank"><img src="assets/get-it-on-google-play-badge.png" alt="Get it on Google Play" height="90"></a>
-</div>
+- jqssun（[android-bt-remote](https://github.com/jqssun/android-bt-remote)）提供了本项目直接使用的跨平台适配版本，包含键鼠适配和直接输入功能。
+- Atharok（[BT Remote](https://gitlab.com/Atharok/BtRemote)）是 `android-bt-remote` 的上游项目作者，提供了 Android 蓝牙 HID、键盘和鼠标的基础实现。
 
-You may also download the APK directly from [GitLab](https://gitlab.com/Atharok/BtRemote/-/releases).
+## 使用范围
 
-[![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue)](https://www.gnu.org/licenses/gpl-3.0)
+- 手机控制端需要 Android 9 或更高版本，以及设备对蓝牙 HID Device 模式的支持。
+- 键盘和鼠标按键通过蓝牙 HID 发送。使用本项目的文字接收功能传送中文、表情或多行段落时，接收设备也需要安装本应用并启用接收。
+- PICO、Windows 和 macOS 的实际快捷键表现取决于目标设备与输入转发方式。
 
-## Description
+## 构建
 
-Turn your smartphone into a Bluetooth remote control to easily navigate and interact with your Android TV.
+需要 JDK 21 和 Android SDK 36。Gradle Wrapper 位于仓库根目录。Windows 上建议把工作副本放在纯英文路径下。
 
-Features:
+Windows PowerShell
 
-- Wireless control via Bluetooth connection.
-- Includes all necessary buttons for remote control of your device.
-- Support for integrated mouse and keyboard.
-- No additional app installation required on your Android TV device thanks to HID protocol.
-- Modern and responsive user interface.
-- Developed with Kotlin, Jetpack Compose, and Material 3.
-- Privacy-focused with no data collection (internet permission disabled).
-- No advertisements.
-- Open source.
-
-## Screenshots
-
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="192" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width="192" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="192" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.png" width="192" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07.png" width="384" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.png" width="384" />
-
-## Donate
-
-If you like BT Remote, you can support me via [Liberapay](https://liberapay.com/Atharok/donate) or [Ko-fi](https://ko-fi.com/atharok).
-
-[![Donate](assets/liberapay-badge.png)](https://liberapay.com/Atharok/donate)
-[![Donate](assets/ko-fi-badge.png)](https://ko-fi.com/atharok)
-
-## Contribution
-
-If you want to translate the app, please use the [Weblate on Codeberg](https://translate.codeberg.org/projects/btremote/) or submit a merge request on GitLab.
-If you have any questions regarding contributions or translations, feel free to open an issue or contact me by [e-mail](mailto:atharok@duck.com).
-
-## Checksums
-
-To verify the authenticity and integrity of the APK, compare its signature against the certificate fingerprints shown below:
-
-```
-SHA-256: e6cf1629d462a3686aa4ba2d37e02777257fd0a3bbe5540d8c70f80e12d111cd
-SHA-1: 8d66ed4b5d105f7fecce6ebd07dddc569cab29b9
-MD5: ea0d7434b89110e49386132bb005bb6b
+```powershell
+.\gradlew.bat :app:testDefaultDebugUnitTest :app:assembleDefaultDebug
 ```
 
-Notes about third-party distribution platforms:
+macOS 或 Linux
 
-- Google Play: The app is re-signed by Google with its own key, so the the certificate fingerprints will differ.
-- F-Droid: The build is reproducible, so the certificate fingerprints listed above also apply to the release from F-Droid.
+```sh
+./gradlew :app:testDefaultDebugUnitTest :app:assembleDefaultDebug
+```
 
-## Licences
+调试 APK 位于 `app/build/outputs/apk/default/debug/`。
 
-The code is licensed under the [GPLv3](https://www.gnu.org/licenses/gpl-3.0).
+## 发布前核对
 
-Dependencies:
+默认发布版的 Android 应用 ID 为 `io.github.fengxiaochuang.typeremote`。调试包使用 `.debug` 后缀。公开分发前需要配置发布签名。横屏陀螺仪、马达反馈和蓝牙 HID 行为仍需在目标设备实测。
 
-- [Core KTX](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Activity Compose](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Compose BOM](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Compose UI](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Compose UI Graphics](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Compose Material 3](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Compose Material Icons Extended](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Lifecycle Runtime Compose](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Navigation Compose](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [DataStore Preferences](https://github.com/androidx/androidx) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Koin AndroidX Compose](https://github.com/InsertKoinIO/koin) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Kotlin Serialization](https://github.com/Kotlin/kotlinx.serialization) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+## 许可证
+
+本项目沿用上游的 [GNU GPL v3](LICENSE)。提交历史保留了原项目和上游适配的作者信息。

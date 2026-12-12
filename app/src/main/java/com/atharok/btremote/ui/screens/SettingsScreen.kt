@@ -1,11 +1,14 @@
 package com.atharok.btremote.ui.screens
 
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -17,15 +20,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,16 +52,16 @@ import com.atharok.btremote.common.extensions.round
 import com.atharok.btremote.common.utils.AppIcons
 import com.atharok.btremote.common.utils.SOURCE_CODE_LINK
 import com.atharok.btremote.common.utils.WEB_SITE_LINK
+import com.atharok.btremote.common.utils.bluetoothConnectPermissions
+import com.atharok.btremote.common.utils.checkBluetoothConnectPermission
 import com.atharok.btremote.common.utils.isDynamicColorsAvailable
-import com.atharok.btremote.domain.entities.RemoteNavigationEntity
-import com.atharok.btremote.domain.entities.remoteInput.PhysicalVolumeButtonAction
 import com.atharok.btremote.domain.entities.remoteInput.keyboard.KeyboardLanguage
 import com.atharok.btremote.domain.entities.settings.AppearanceSettings
 import com.atharok.btremote.domain.entities.settings.RemoteSettings
 import com.atharok.btremote.domain.entities.settings.ThemeEntity
 import com.atharok.btremote.presentation.viewmodel.SettingsViewModel
+import com.atharok.btremote.presentation.services.BluetoothClipboardReceiver
 import com.atharok.btremote.ui.components.AppScaffold
-import com.atharok.btremote.ui.components.FadeAnimatedContent
 import com.atharok.btremote.ui.components.ListDialog
 import com.atharok.btremote.ui.components.NavigateUpIconButton
 import com.atharok.btremote.ui.components.TextNormal
@@ -174,98 +179,8 @@ fun SettingsScreen(
                     .padding(vertical = verticalPadding)
             )
 
-            // ---- Remote ----
-
-            SettingsTitle(
-                text = stringResource(id = R.string.remote),
-                icon = AppIcons.RemoteControl,
-                iconDescription = stringResource(id = R.string.remote),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
-            )
-
-            SettingsSwitch(
-                primaryText = stringResource(id = R.string.use_minimalist_interface),
-                secondaryText = stringResource(id = R.string.minimalist_interface_info),
-                checked = remoteSettings.useMinimalistRemote,
-                onCheckedChange = { settingsViewModel.saveUseMinimalistRemote(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
-            )
-
-            SettingsSwitch(
-                primaryText = stringResource(id = R.string.use_mouse_navigation_by_default),
-                secondaryText = null,
-                checked = remoteSettings.useMouseNavigationByDefault,
-                onCheckedChange = { settingsViewModel.saveUseMouseNavigationByDefault(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
-            )
-
-            SettingsRemoteNavigationSelector(
-                remoteNavigation = remoteSettings.remoteNavigationEntity,
-                onRemoteNavigationChange = { settingsViewModel.saveRemoteNavigation(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
-            )
-
-            SettingsSwitch(
-                primaryText = stringResource(id = R.string.use_enter_for_selection_title),
-                secondaryText = stringResource(id = R.string.use_enter_for_selection_summary),
-                checked = remoteSettings.useEnterForSelection,
-                onCheckedChange = { settingsViewModel.saveUseEnterForSelection(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
-            )
-
-            SettingsListDialog(
-                title = R.string.assign_action_volume_up_button,
-                dialogMessage = null,
-                value = remoteSettings.physicalVolumeUpButtonAction,
-                onValueChange = { settingsViewModel.savePhysicalVolumeUpButtonAction(it) },
-                items = PhysicalVolumeButtonAction.entries,
-                convertValueToString = { context.getString(it.stringRes) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
-            )
-
-            SettingsListDialog(
-                title = R.string.assign_action_volume_down_button,
-                dialogMessage = null,
-                value = remoteSettings.physicalVolumeDownButtonAction,
-                onValueChange = { settingsViewModel.savePhysicalVolumeDownButtonAction(it) },
-                items = PhysicalVolumeButtonAction.entries,
-                convertValueToString = { context.getString(it.stringRes) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
+            ClipboardReceiverSettings(
+                Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = verticalPadding)
             )
 
             HorizontalDivider(
@@ -374,50 +289,14 @@ fun SettingsScreen(
             )
 
             SettingsSwitch(
-                primaryText = stringResource(id = R.string.advanced_keyboard),
+                primaryText = stringResource(id = R.string.clear_input_field),
                 secondaryText = null,
-                checked = remoteSettings.useAdvancedKeyboard,
-                onCheckedChange = { settingsViewModel.saveUseAdvancedKeyboard(it) },
+                checked = remoteSettings.mustClearInputField,
+                onCheckedChange = { settingsViewModel.saveMustClearInputField(it) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        horizontal = horizontalPadding,
-                        vertical = verticalPadding
-                    )
+                    .padding(horizontal = horizontalPadding, vertical = verticalPadding)
             )
-
-            FadeAnimatedContent(
-                targetState = remoteSettings.useAdvancedKeyboard
-            ) {
-                if(it) {
-                    SettingsSwitch(
-                        primaryText = stringResource(id = R.string.integrate_advanced_keyboard_into_the_view),
-                        secondaryText = null,
-                        checked = remoteSettings.useAdvancedKeyboardIntegrated,
-                        onCheckedChange = { value -> settingsViewModel.saveUseAdvancedKeyboardIntegrated(value) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = horizontalPadding,
-                                vertical = verticalPadding
-                            )
-                    )
-                } else {
-                    SettingsSwitch(
-                        primaryText = stringResource(id = R.string.clear_input_field),
-                        secondaryText = null,
-                        checked = remoteSettings.mustClearInputField,
-                        onCheckedChange = { value -> settingsViewModel.saveMustClearInputField(value) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = horizontalPadding,
-                                vertical = verticalPadding
-                            )
-                    )
-                }
-            }
-
             HorizontalDivider(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -521,7 +400,7 @@ fun SettingsScreen(
             SettingsText(
                 text = stringResource(id = R.string.website),
                 modifier = Modifier
-                    .clickable {
+                    .clickable(enabled = WEB_SITE_LINK.isNotBlank()) {
                         uriHandler.openUri(WEB_SITE_LINK)
                     }
                     .fillMaxWidth()
@@ -533,7 +412,7 @@ fun SettingsScreen(
 
             Column(
                 modifier = Modifier
-                    .clickable {
+                    .clickable(enabled = SOURCE_CODE_LINK.isNotBlank()) {
                         uriHandler.openUri(SOURCE_CODE_LINK)
                     }
                     .fillMaxWidth()
@@ -551,61 +430,6 @@ fun SettingsScreen(
 }
 
 
-
-@Composable
-private fun SettingsRemoteNavigationSelector(
-    remoteNavigation: RemoteNavigationEntity,
-    onRemoteNavigationChange: (RemoteNavigationEntity) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_min))
-    ) {
-        TextNormal(
-            text = stringResource(id = R.string.navigation_mode),
-            modifier = Modifier.fillMaxSize()
-        )
-
-        TextNormalSecondary(
-            text = stringResource(id = remoteNavigation.description),
-            modifier = Modifier.fillMaxSize().padding(bottom = dimensionResource(R.dimen.padding_small))
-        )
-
-        MultiChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            SegmentedButton(
-                checked = remoteNavigation == RemoteNavigationEntity.D_PAD,
-                onCheckedChange = { onRemoteNavigationChange(RemoteNavigationEntity.D_PAD) },
-                shape = RoundedCornerShape(
-                    topStartPercent = 50,
-                    topEndPercent = 0,
-                    bottomEndPercent = 0,
-                    bottomStartPercent = 50,
-                )
-            ) {
-                TextNormal(text = stringResource(id = R.string.d_pad))
-            }
-
-            SegmentedButton(
-                checked = remoteNavigation == RemoteNavigationEntity.TOUCHPAD,
-                onCheckedChange = { onRemoteNavigationChange(RemoteNavigationEntity.TOUCHPAD) },
-                shape = RoundedCornerShape(
-                    topStartPercent = 0,
-                    topEndPercent = 50,
-                    bottomEndPercent = 50,
-                    bottomStartPercent = 0,
-                )
-            ) {
-                TextNormal(text = stringResource(id = R.string.touchpad))
-            }
-        }
-    }
-
-}
-
-// --- Reusable components ----
 
 @Composable
 private fun <T> SettingsListDialog(
@@ -669,6 +493,72 @@ private fun <T> StatelessSettingsListDialog(
         TextNormal(text = stringResource(id = title))
         TextNormalSecondary(text = convertValueToString(value))
     }
+}
+
+@Composable
+private fun ClipboardReceiverSettings(modifier: Modifier) {
+    val context = LocalContext.current
+    val enabled by BluetoothClipboardReceiver.receiverEnabled.collectAsStateWithLifecycle()
+    val status by BluetoothClipboardReceiver.receiverStatus.collectAsStateWithLifecycle()
+    var devices by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+    var startFailed by remember { mutableStateOf(false) }
+
+    fun chooseSender() {
+        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
+        devices = try {
+            adapter?.bondedDevices.orEmpty().map { (it.name ?: it.address) to it.address }.sortedBy { it.first }
+        } catch (_: SecurityException) {
+            emptyList()
+        }
+    }
+
+    val requestPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        if (checkBluetoothConnectPermission(context)) chooseSender() else startFailed = true
+    }
+
+    Column(modifier) {
+        Text(stringResource(R.string.clipboard_receiver_title), style = MaterialTheme.typography.titleMedium)
+        val sender = status.sender
+        val detail = when {
+            startFailed || status.failed -> stringResource(R.string.clipboard_receiver_start_failed)
+            sender != null -> stringResource(R.string.clipboard_receiver_ready, sender)
+            enabled -> stringResource(R.string.clipboard_receiver_waiting)
+            else -> stringResource(R.string.clipboard_receiver_setup_hint)
+        }
+        Text(detail, style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = {
+            startFailed = false
+            when {
+                enabled -> BluetoothClipboardReceiver.stop(context)
+                checkBluetoothConnectPermission(context) -> chooseSender()
+                else -> requestPermission.launch(bluetoothConnectPermissions)
+            }
+        }) {
+            Text(stringResource(if (enabled) R.string.stop else R.string.clipboard_receiver_enable))
+        }
+    }
+
+    val paired = devices ?: return
+    AlertDialog(
+        onDismissRequest = { devices = null },
+        title = { Text(stringResource(R.string.clipboard_receiver_select_phone)) },
+        text = {
+            if (paired.isEmpty()) Text(stringResource(R.string.clipboard_receiver_no_phone))
+            else LazyColumn {
+                items(paired, key = { it.second }) { (name, address) ->
+                    TextButton(onClick = {
+                        devices = null
+                        startFailed = runCatching { BluetoothClipboardReceiver.start(context, address) }.isFailure
+                    }) { Text(name) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { devices = null }) { Text(stringResource(android.R.string.cancel)) }
+        }
+    )
 }
 
 @Composable
