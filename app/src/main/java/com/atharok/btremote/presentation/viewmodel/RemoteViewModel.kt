@@ -48,11 +48,24 @@ class RemoteViewModel(
     // Remote
     val sendRemoteReport: (ByteArray) -> Unit = { bytes -> sendReport(REMOTE_REPORT_ID, bytes) }
 
-    // Mouse
+    // Mouse：相对位移逐帧取整会丢失亚像素余量，把小数余数累积到后续报告，慢速移动更均匀。
+    // 余数只保留小数部分；超出 HID 单帧范围 ±127 的整数位移直接截断，不跨帧补发，避免快速滑动后指针持续漂移。
+    private var mouseMoveRemainderX = 0f
+    private var mouseMoveRemainderY = 0f
+
     val sendMouseReport: (MouseAction, Float, Float, Float) -> Unit = { input, x, y, wheel ->
-        val xInt = x.roundToInt().coerceIn(-127, 127)
-        val yInt = y.roundToInt().coerceIn(-127, 127)
-        val bytes: ByteArray = byteArrayOf(input.byte, xInt.toByte(), yInt.toByte(), wheel.roundToInt().toByte())
+        val xScaled = x + mouseMoveRemainderX
+        val yScaled = y + mouseMoveRemainderY
+        val xRounded = xScaled.roundToInt()
+        val yRounded = yScaled.roundToInt()
+        mouseMoveRemainderX = xScaled - xRounded
+        mouseMoveRemainderY = yScaled - yRounded
+        val bytes: ByteArray = byteArrayOf(
+            input.byte,
+            xRounded.coerceIn(-127, 127).toByte(),
+            yRounded.coerceIn(-127, 127).toByte(),
+            wheel.roundToInt().toByte()
+        )
         sendReport(MOUSE_REPORT_ID, bytes)
     }
 

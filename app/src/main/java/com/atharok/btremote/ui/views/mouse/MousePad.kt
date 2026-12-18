@@ -104,10 +104,13 @@ fun MousePad(
                                 break
                             }
 
-                            if (moved && maxFingers == 1) {
+                            // 移动按“当前按下手数”实时响应，单指不等待滑动阈值，避免起步空程。
+                            // maxFingers 是整段手势的峰值，只用于抬手时的点击手数判定；不能用它门控移动，
+                            // 否则第二指瞬时接触后再抬起，峰值停在 2，单指移动会被一直关闭到抬手。
+                            if (pressed.size == 1) {
                                 val delta = pressed.single().positionChange()
                                 if (delta.x != 0f || delta.y != 0f) move(delta.x * mouseSpeed, delta.y * mouseSpeed)
-                            } else if (moved && maxFingers == 2 && pressed.size == 2) {
+                            } else if (moved && pressed.size == 2) {
                                 scrollRemainder += pressed.map { it.positionChange().y }.average().toFloat()
                                 val steps = (scrollRemainder / SCROLL_STEP_PIXELS).toInt()
                                 if (steps != 0) {
